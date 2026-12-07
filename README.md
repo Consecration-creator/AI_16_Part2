@@ -82,7 +82,7 @@ python src/convert_labels.py        # TODO
 python src/train.py --config configs/baseline.yaml   # TODO
 
 # 3) 추론 및 제출 파일 생성
-python src/predict.py --weights runs/best.pt --out submissions/   # TODO
+python src/inference.py --weights runs/best.pt --out submissions/   #테스트 이미지의 알약 탐지 및 Bounding Box 예측, 제출 CSV 생성
 
 # 4) 평가 (대회 지표 mAP@[0.75:0.95])
 python src/evaluate.py selftest                          # 평가 코드 자체 점검
