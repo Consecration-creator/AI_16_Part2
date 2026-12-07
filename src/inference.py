@@ -67,7 +67,7 @@ def predict(model, image):
     results = []
     for box, label, score in zip(boxes, labels, scores):
         results.append({
-            "box": [x1, y1, x2, y2],
+            "box": [int(x1), int(y1), int(x2), int(y2)],
             "label": int(label),
             "score": float(score)
         })
