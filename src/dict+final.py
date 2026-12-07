@@ -19,7 +19,7 @@ import torch.nn as nn
 from torchvision.models.detection import ssdlite320_mobilenet_v3_large
 from torchvision.models.detection.ssdlite import SSDLiteClassificationHead
 
-!pip install onnx onnxruntime
+
 
 """#빈 모바일용 SSDLite 모델 뼈대 생성
 
