@@ -1,1 +1,2 @@
 ﻿id,date,owner,base_id,changed,model,imgsz,epochs,batch,lr,augment,seed,val_mAP75_95,kaggle,train_min,conclusion
+EXP-101,2026-12-07,김동현,-,첫 SSD 기준 (표준 분할),ssdlite320_mobilenet_v3_large,320,35 (10+10+10+5),32,1e-3→1e-4→1e-5→1e-6,밝기·대비 ±15%,42,0.7438,-,4,"4단계(val loss 최저) 기준. 단계별 val mAP: 1단계 0.7251 / 2단계 0.7101 / 3단계 0.7434 / 4단계 0.7438. 3~4단계 차이 0.0004로 사실상 같음. RTX 5070"
