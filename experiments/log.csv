@@ -1,1 +1,1 @@
-﻿id,date,owner,base_id,changed,model,imgsz,epochs,batch,lr,augment,seed,val_mAP50,val_mAP50_95,kaggle,train_min,conclusion
+﻿id,date,owner,base_id,changed,model,imgsz,epochs,batch,lr,augment,seed,val_mAP75_95,val_mAP50,kaggle,train_min,conclusion
