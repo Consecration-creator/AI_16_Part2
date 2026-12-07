@@ -16,13 +16,23 @@
 
 ## 2. 팀원과 역할
 
-| 이름 | 역할 | 담당 업무 | GitHub |
-|---|---|---|---|
-| OOO | PM | 일정 관리, 회의, 보고서 총괄, Kaggle 제출 횟수 관리 | [@id](https://github.com/id) |
-| OOO | Data Engineer | EDA, 라벨 형식 변환, 데이터 분할 | [@id](https://github.com/id) |
-| OOO | Model Architect | 모델 선정, 학습 파이프라인 | [@id](https://github.com/id) |
-| OOO | Experimentation Lead | 하이퍼파라미터·증강 실험, 실험 기록 | [@id](https://github.com/id) |
-| OOO | Inference & Submission | 추론, 후처리(NMS, threshold), 제출 파일 검증, 오류 분석 | [@id](https://github.com/id) |
+| 이름 | 역할 | GitHub |
+|---|---|---|
+| 김동연 | 미정 | TODO |
+| 전한길 | 미정 | TODO |
+| 박삼호 | 미정 | TODO |
+| 고나연 | 미정 | TODO |
+| 김동현 | 미정 | [@kimdonghyeon18](https://github.com/kimdonghyeon18) |
+
+### 역할 설명
+
+| 역할 | 담당 업무 |
+|---|---|
+| PM | 일정 관리, 회의, 보고서 총괄, Kaggle 제출 횟수 관리 |
+| Data Engineer | EDA, 라벨 형식 변환, 데이터 분할 |
+| Model Architect | 모델 선정, 학습 파이프라인 |
+| Experimentation Lead | 하이퍼파라미터·증강 실험, 실험 기록 |
+| Inference & Submission | 추론, 후처리(NMS, threshold), 제출 파일 검증, 오류 분석 |
 
 ## 3. 폴더 구조
 
@@ -122,8 +132,8 @@ python src/predict.py --weights runs/best.pt --out submissions/   # TODO
 
 - 보고서 (PDF): [링크](TODO)
 - 협업일지:
-  - [OOO](TODO)
-  - [OOO](TODO)
-  - [OOO](TODO)
-  - [OOO](TODO)
-  - [OOO](TODO)
+  - [김동연](TODO)
+  - [전한길](TODO)
+  - [박삼호](TODO)
+  - [고나연](TODO)
+  - [김동현](TODO)
