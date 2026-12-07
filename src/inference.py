@@ -5,18 +5,35 @@
 """
 
 from pathlib import Path
+import torch
+
 
 def load_model():
     """학습된 탐지 모델을 로드합니다."""
-    # ssd 모델 구조 불러오기
-    # 학습된 가중치 로드
-    # 평가모드 설정
-    pass
+    # 삼호님 이 제공한 학습된 SSD 모델의 가중치 경로를 지정합니다.
+    weights_path = Path("weights/ssd_model.pth")
+    #학습된 SSD모델을 로드합니다.
+    #SSD 모델을 생성합니다.
+    model = SSD(num_classes=NUM_CLASSES)
+
+    #학습된 가중치를 불러옵니다
+    checkpoint = torch.load(
+        weights_path, map_location=torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    )
+
+    #평가 모드 전환
+    model.load_state_dict(checkpoint["model_state_dict"])
+
+    model.to(torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu"))
+    model.eval()
 
 
 def predict(model, image):
     """단일 이미지에 대해 객체 탐지를 수행합니다."""
     # 이미지 전처리
+    
+
+
     #모델 추론
     #bounding box, class, confidence score 추출
     pass
