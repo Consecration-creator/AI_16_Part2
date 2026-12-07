@@ -18,10 +18,10 @@
 
 | 이름 | 역할 | GitHub |
 |---|---|---|
-| 김동연 | PM | TODO |
-| 전한길 | Data Engineer | TODO |
+| 김동연 | PM | [@spy630-ux](https://github.com/spy630-ux) |
+| 전한길 | Data Engineer | [@hangil-jeon](https://github.com/hangil-jeon) |
 | 박삼호 | Model Architect | TODO |
-| 고나연 | Inference & Submission | TODO |
+| 고나연 | Inference & Submission | [@konayeonbusiness-design](https://github.com/konayeonbusiness-design) |
 | 김동현 | Experimentation Lead | [@kimdonghyeon18](https://github.com/kimdonghyeon18) |
 
 ### 역할 설명
