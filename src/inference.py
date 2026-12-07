@@ -26,7 +26,7 @@ def run_inference(model, image_dir):
     """디렉토리 내의 모든 이미지에 대해 추론을 수행합니다."""
     image_paths = sorted([
         path for path in image_dir.iterdir()
-        if path.name.lower().endswith("000_200.png")
+        if path.suffix.lower() == ".png"
     ])
 
     print(f"전체 테스트 이미지: {len(image_paths)}개")
