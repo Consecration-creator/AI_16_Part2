@@ -47,12 +47,31 @@ def load_model():
 def predict(model, image):
     """단일 이미지에 대해 객체 탐지를 수행합니다."""
     # 이미지 전처리
+    image = image.convert("RGB")
 
-
+    #PIL 이미지를 텐서로 변환
+    image_tensor = F.to_tensor(image).to(torch.device)  # 배치 차원 추가
 
     #모델 추론
+
+    with torch.no_grad():
+        predictions = model(image_tensor.unsqueeze(0))  # 배치 차원 추가
+    predictions = predictions[0]  # 배치 차원 제거
+
     #bounding box, class, confidence score 추출
-    pass
+
+    boxes = predictions["boxes"].cpu().numpy()
+    labels = predictions["labels"].cpu().numpy()
+    scores = predictions["scores"].cpu().numpy()
+
+    results = []
+    for box, label, score in zip(boxes, labels, scores):
+        results.append({
+            "box": [x1, y1, x2, y2],
+            "label": int(label),
+            "score": float(score)
+        })
+    return results
 
 
 def run_inference(model, image_dir):
