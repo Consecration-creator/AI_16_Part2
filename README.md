@@ -117,10 +117,7 @@ python src/predict.py --weights runs/best.pt --out submissions/   # TODO
 
 ## 6. 실험 기록
 
-| # | 날짜 | 담당 | 모델 | 주요 설정 | Val mAP | Kaggle 점수 | 메모 |
-|---|---|---|---|---|---|---|---|
-| 1 | | | | | | | 베이스라인 |
-| 2 | | | | | | | |
+모든 실험은 [`experiments/log.csv`](experiments/log.csv)에 기록합니다. 규칙과 작성법은 [`experiments/README.md`](experiments/README.md)를 보세요.
 
 ## 7. 결과
 
