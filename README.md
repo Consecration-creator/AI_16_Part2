@@ -18,11 +18,11 @@
 
 | 이름 | 역할 | GitHub |
 |---|---|---|
-| 김동연 | 미정 | TODO |
-| 전한길 | 미정 | TODO |
-| 박삼호 | 미정 | TODO |
-| 고나연 | 미정 | TODO |
-| 김동현 | 미정 | [@kimdonghyeon18](https://github.com/kimdonghyeon18) |
+| 김동연 | PM | TODO |
+| 전한길 | Data Engineer | TODO |
+| 박삼호 | Model Architect | TODO |
+| 고나연 | Inference & Submission | TODO |
+| 김동현 | Experimentation Lead | [@kimdonghyeon18](https://github.com/kimdonghyeon18) |
 
 ### 역할 설명
 
