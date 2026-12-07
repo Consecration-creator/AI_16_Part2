@@ -4,6 +4,7 @@
 
 > 코드잇 AI 부트캠프 초급 프로젝트 · 2팀
 > 기간: 2026.12.07 ~ 2026.12.23
+> 팀 노션: [협업 페이지](https://app.notion.com/p/dongyeonkim/173ec96f44898336b148018951983a11)
 
 ## 1. 프로젝트 소개
 
@@ -124,13 +125,3 @@ python src/predict.py --weights runs/best.pt --out submissions/   # TODO
 - 최종 모델: TODO
 - 최종 점수: TODO
 - 주요 개선 포인트: TODO
-
-## 8. 회고 / 보고서
-
-- 보고서 (PDF): [링크](TODO)
-- 협업일지:
-  - [김동연](TODO)
-  - [전한길](TODO)
-  - [박삼호](TODO)
-  - [김동현](TODO)
-  - [고나연](TODO)
