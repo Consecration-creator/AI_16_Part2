@@ -83,6 +83,11 @@ python src/train.py --config configs/baseline.yaml   # TODO
 
 # 3) 추론 및 제출 파일 생성
 python src/predict.py --weights runs/best.pt --out submissions/   # TODO
+
+# 4) 평가 (대회 지표 mAP@[0.75:0.95])
+python src/evaluate.py selftest                          # 평가 코드 자체 점검
+python src/evaluate.py val --pred preds_val.csv          # val 예측 점수
+python src/evaluate.py check --sub submissions/sub.csv   # 제출 전 형식 검사 (Kaggle 제출 전 필수)
 ```
 
 ## 5. 협업 규칙
