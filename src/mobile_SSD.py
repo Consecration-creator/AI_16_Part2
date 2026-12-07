@@ -13,6 +13,7 @@ import os
 import json
 import time
 from PIL import Image
+import pandas as pd
 
 import torch
 import torch.nn as nn
@@ -117,9 +118,10 @@ class PillCocoDataset(Dataset):
         # 변환된 사진 텐서, 정답지 한 세트를 최종반환
         return F.to_tensor(image), target
 
-
-
-
+def load_class_mapping(class_map_path):
+    class_map = pd.read_csv(class_map_path)
+    cat2label = {row['id']: row['label'] for _, row in class_map.iterrows()}
+    return cat2label
 
 # [구역 4: 묶음 포장] 크기가 다른 정답 박스들을 한 배치(32장씩)로 묶어주는 곳
 def collate_fn(batch):
