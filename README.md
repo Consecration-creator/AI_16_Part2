@@ -1,2 +1,129 @@
-# AI_16_Part2
-으쌰 으쌰!
+# 💊 AI_16_Part2 · 알약 탐지 프로젝트
+
+> 으쌰 으쌰!
+
+> 코드잇 AI 부트캠프 초급 프로젝트 · N팀
+> 기간: YYYY.MM.DD ~ YYYY.MM.DD
+
+## 1. 프로젝트 소개
+
+헬스케어 서비스 **Health Eat**은 사용자가 찍은 알약 사진으로 어떤 약인지 알려 주는 기능을 만들려고 합니다.
+이 프로젝트에서는 이미지 한 장에 있는 **알약(최대 4개)의 위치(bounding box)와 종류(class)**를 찾는 객체 탐지 모델을 만듭니다.
+
+- 입력: 알약 이미지
+- 출력: 알약마다 클래스, 바운딩 박스 좌표, 신뢰도
+- 평가: Kaggle 대회 (mAP)
+
+## 2. 팀원과 역할
+
+| 이름 | 역할 | 담당 업무 | GitHub |
+|---|---|---|---|
+| OOO | PM | 일정 관리, 회의, 보고서 총괄, Kaggle 제출 횟수 관리 | [@id](https://github.com/id) |
+| OOO | Data Engineer | EDA, 라벨 형식 변환, 데이터 분할 | [@id](https://github.com/id) |
+| OOO | Model Architect | 모델 선정, 학습 파이프라인 | [@id](https://github.com/id) |
+| OOO | Experimentation Lead | 하이퍼파라미터·증강 실험, 실험 기록 | [@id](https://github.com/id) |
+| OOO | Inference & Submission | 추론, 후처리(NMS, threshold), 제출 파일 검증, 오류 분석 | [@id](https://github.com/id) |
+
+## 3. 폴더 구조
+
+```
+AI_16_Part2/
+├── README.md
+├── requirements.txt
+├── notebooks/        # 각자 실험 노트북 (01_eda_이름.ipynb 형식)
+├── src/              # 공통 코드 (데이터 변환, 학습, 추론)
+├── configs/          # 실험 설정 파일
+└── submissions/      # Kaggle 제출 CSV
+```
+
+> `data/`, 학습 가중치(`*.pt`), `runs/`는 용량이 커서 GitHub에 올리지 않습니다. (`.gitignore` 참고)
+
+## 4. 시작하기
+
+### 환경 설정
+
+```bash
+git clone https://github.com/spy630-ux/AI_16_Part2.git
+cd AI_16_Part2
+pip install -r requirements.txt
+```
+
+### 데이터 준비
+
+1. 데이터는 [공유 드라이브 링크](TODO)에서 받습니다.
+2. 압축을 풀어 프로젝트 루트의 `data/` 폴더에 넣습니다.
+3. ⚠️ `TL_2_조합`, `TS_2_조합` 폴더는 사용하지 않습니다.
+
+```
+data/
+├── train_images/
+├── train_annotations/
+└── test_images/
+```
+
+### 실행
+
+```bash
+# 1) 라벨 형식 변환
+python src/convert_labels.py        # TODO
+
+# 2) 학습
+python src/train.py --config configs/baseline.yaml   # TODO
+
+# 3) 추론 및 제출 파일 생성
+python src/predict.py --weights runs/best.pt --out submissions/   # TODO
+```
+
+## 5. 협업 규칙
+
+### 브랜치
+
+- `main`에는 직접 push하지 않습니다. 항상 브랜치를 만들고 PR로 합칩니다.
+- 브랜치 이름은 `역할/작업내용` 형식으로 씁니다.
+  - 예: `data/eda`, `model/baseline`, `exp/augment`, `infer/submit`
+- PR은 다른 팀원 1명이 확인한 뒤 merge합니다.
+
+### 커밋 메시지
+
+```
+<type>: <내용>
+```
+
+| type | 쓰는 경우 |
+|---|---|
+| feat | 기능 추가 |
+| fix | 버그 수정 |
+| exp | 실험 추가·변경 |
+| docs | 문서 수정 |
+| refactor | 코드 정리 |
+
+예: `feat: 라벨을 YOLO 형식으로 변환`, `exp: imgsz 640 → 1024 비교`
+
+### 그 밖의 규칙
+
+- 같은 노트북 파일을 여러 명이 동시에 고치지 않습니다. 공통 코드는 `src/`의 `.py`로 옮깁니다.
+- 작업 시작 전에 항상 `git pull`로 최신 코드를 받습니다.
+- Kaggle 제출은 **팀 단위로 하루 10회**입니다. 제출 전에 팀 채널에 알리고 아래 실험 기록에 남깁니다.
+
+## 6. 실험 기록
+
+| # | 날짜 | 담당 | 모델 | 주요 설정 | Val mAP | Kaggle 점수 | 메모 |
+|---|---|---|---|---|---|---|---|
+| 1 | | | | | | | 베이스라인 |
+| 2 | | | | | | | |
+
+## 7. 결과
+
+- 최종 모델: TODO
+- 최종 점수: TODO
+- 주요 개선 포인트: TODO
+
+## 8. 회고 / 보고서
+
+- 보고서 (PDF): [링크](TODO)
+- 협업일지:
+  - [OOO](TODO)
+  - [OOO](TODO)
+  - [OOO](TODO)
+  - [OOO](TODO)
+  - [OOO](TODO)
