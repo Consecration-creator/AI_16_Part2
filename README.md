@@ -61,8 +61,8 @@ pip install -r requirements.txt
 
 ### 데이터 준비
 
-1. 데이터는 [공유 드라이브 링크](TODO)에서 받습니다.
-2. 압축을 풀어 프로젝트 루트의 `data/` 폴더에 넣습니다.
+1. 데이터는 [팀 공유 드라이브](https://drive.google.com/drive/folders/152If9JJUX0wEt-_zdpwpfnK9ABF8Mnj4)에서 받습니다.
+2. `train_data.zip`, `test_images.zip`의 압축을 풀어 프로젝트 루트의 `data/` 폴더에 넣습니다.
 3. ⚠️ `TL_2_조합`, `TS_2_조합` 폴더는 사용하지 않습니다.
 
 ```
