@@ -59,7 +59,7 @@ def generate_submission():
         scores = scores[order]
 
         # score >= 0.3 이상 선택 (최대 4개), 만약 0개면 가장 높은 1개는 무조건 포함 (누락 방지)
-        keep = scores >= 0.3
+        keep = scores >= 0.2
         if keep.sum() == 0 and len(scores) > 0:
             keep[0] = True
 
