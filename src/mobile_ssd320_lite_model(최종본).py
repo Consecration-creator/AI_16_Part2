@@ -24,6 +24,19 @@ from torchvision.models.detection import (
     SSDLite320_MobileNet_V3_Large_Weights,
 )
 from torchvision.models.detection.ssdlite import SSDLiteClassificationHead
+import random
+import numpy as np
+
+def seed_everything(seed=42):
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
+
+
 
 """#클래스 정의"""
 
@@ -297,6 +310,7 @@ def train_step(
 """
 
 if __name__ == "__main__":
+    seed_everything(42)
 
 
   # [구역 1: 연산 장치(GPU/CPU) 자동 선택]
@@ -309,10 +323,9 @@ if __name__ == "__main__":
 
  # [구역 2: 데이터 폴더 및 분할된 정답(JSON) 경로 지정]***** 핵심부분 *****
     # 실제 프로젝트 폴더에 저장한 이미지 폴더와 train/val JSON 경로로 수정하는 곳
-    IMG_DIR = "data/raw/images"
+    IMG_DIR = "data/train_images"
     TRAIN_JSON = "data/splits/train.json"
     VAL_JSON = "data/splits/val.json"
-
 
 
 
