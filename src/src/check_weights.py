@@ -21,11 +21,11 @@ checkpoint_mapping = {
 # CSV의 매핑: category_id -> SSD label
 df = pd.read_csv(CLASS_MAP_PATH)
 
-
+# YOLO id(0~55)를 SSD label(1~56)로 변환
 csv_mapping = dict(
     zip(
         df["category_id"].astype(int),
-        df["ssd_label"].astype(int)
+        df["yolo_id"].astype(int) + 1
     )
     
 )
