@@ -65,6 +65,7 @@ def main():
             seed=args.seed,
             deterministic=True,
             device=args.device,
+            hsv_h=args.hsv_h,
             project=os.path.abspath("runs"),
             name=args.exp,
             exist_ok=True
