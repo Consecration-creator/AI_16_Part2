@@ -15,15 +15,17 @@ BBOX_FIXES = {
 
 def load_annotations(ann_dir):
     """이미지별로 흩어진 JSON을 모으기"""
-    images, names = {}, {}
+    images, names, item_seqs = {}, {}, {}
     for f in sorted(ann_dir.rglob('*.json')):
         d = json.loads(f.read_text(encoding='utf-8'))
         img = d['images'][0]
         rec = images.setdefault(img['file_name'], {'id': img['id'], 'w': img['width'], 'h': img['height'], 'boxes': []})
         names.update({c['id']: c['name'] for c in d['categories']})
+        for a in d['annotations']:  # JSON 1개 = 알약 1개라 images의 item_seq가 그 알약의 품목기준코드
+            assert item_seqs.setdefault(a['category_id'], str(img['item_seq'])) == str(img['item_seq']), f'item_seq 불일치: {f}'
         rec['boxes'] += [(a['category_id'], *BBOX_FIXES.get((img['file_name'], a['category_id']), a['bbox']))
                          for a in d['annotations']]
-    return images, names
+    return images, names, item_seqs
 
 
 def combo_of(file_name):
@@ -75,7 +77,7 @@ def main():
     args = ap.parse_args()
 
     data, splits_dir = Path(args.data), Path(args.splits)
-    images, names = load_annotations(data / 'train_annotations')
+    images, names, item_seqs = load_annotations(data / 'train_annotations')
 
     # 1) 라벨 누락 이미지 제외: 파일명의 약 코드와 박스 클래스가 다르면 제외
     excluded = {}
@@ -141,8 +143,8 @@ def main():
     splits_dir.mkdir(exist_ok=True)
     with open(splits_dir / 'class_map.csv', 'w', newline='', encoding='utf-8-sig') as f:
         w = csv.writer(f)
-        w.writerow(['yolo_id', 'category_id', 'name'])
-        w.writerows((to_yolo[cid], cid, names[cid]) for cid in class_ids)
+        w.writerow(['yolo_id', 'ssd_label', 'category_id', 'item_seq', 'name'])  # ssd_label: 0번이 배경이라 yolo_id + 1
+        w.writerows((to_yolo[cid], to_yolo[cid] + 1, cid, item_seqs[cid], names[cid]) for cid in class_ids)
     for s in ('train', 'val'):
         (splits_dir / f'{s}.txt').write_text('\n'.join(sorted(fn for fn in split if split[fn] == s)) + '\n', encoding='utf-8')
     (splits_dir / 'val_ids.txt').write_text('\n'.join(str(kept[fn]['id']) for fn in sorted(kept) if split[fn] == 'val') + '\n', encoding='utf-8')
