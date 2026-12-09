@@ -44,6 +44,8 @@ AI_16_Part2/
 ├── notebooks/        # 각자 실험 노트북 (01_eda_이름.ipynb 형식)
 ├── src/              # 공통 코드 (데이터 변환, 학습, 추론)
 ├── configs/          # 실험 설정 파일
+├── splits/           # 표준 train/val 분할, 클래스 대응표, 제외 목록 (모두 같은 것 사용)
+├── experiments/      # 실험 기록 (log.csv)
 └── submissions/      # Kaggle 제출 CSV
 ```
 
@@ -75,8 +77,10 @@ data/
 ### 실행
 
 ```bash
-# 1) 라벨 형식 변환
-python src/convert_labels.py        # TODO
+# 1) 정제 + YOLO 변환 + train/val 분할 (처음 한 번, Colab 등 새 환경에서도 한 번)
+#    → data/yolo/ (학습용, data.yaml 포함), data/coco_clean/ (평가용), splits/
+#    data.yaml 경로는 실행한 컴퓨터 기준이라 환경마다 다시 만들어야 합니다
+python src/convert_labels.py
 
 # 2) 학습
 python src/train.py --config configs/baseline.yaml   # TODO
@@ -86,9 +90,12 @@ python src/inference.py --weights runs/best.pt --out submissions/   #테스트 �
 
 # 4) 평가 (대회 지표 mAP@[0.75:0.95])
 python src/evaluate.py selftest                          # 평가 코드 자체 점검
-python src/evaluate.py val --pred preds_val.csv          # val 예측 점수
+python src/evaluate.py val --ann data/coco_clean --images splits/val_ids.txt --pred preds_val.csv   # 표준 val 점수
 python src/evaluate.py check --sub submissions/sub.csv   # 제출 전 형식 검사 (Kaggle 제출 전 필수)
 ```
+
+> ⚠️ `data/coco_clean/`에는 다른 파일을 넣지 마세요. 평가 코드가 폴더 안 JSON을 전부 합쳐서, 라벨이 중복되면 오류 없이 점수가 틀어집니다.
+> 제외한 11장과 수정한 1건은 `splits/excluded.txt`와 PR #5 설명에 있습니다. YOLO 번호 ↔ 원래 알약 번호 대응표는 `splits/class_map.csv`입니다.
 
 ## 5. 협업 규칙
 
