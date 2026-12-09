@@ -3,7 +3,7 @@ from pathlib import Path
 import torch
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
-WEIGHT_DIR = PROJECT_DIR.parent / "weight" / "01_SSD"
+WEIGHT_DIR = Path("/Users/nayeon/weight/01_SSD")
 
 for exp in ["EXP-101", "EXP-102"]:
     print(f"\n===== {exp} =====")
