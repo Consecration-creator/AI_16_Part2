@@ -1,3 +1,4 @@
 ﻿id,date,owner,base_id,changed,model,imgsz,epochs,batch,lr,augment,seed,val_mAP75_95,kaggle,train_min,conclusion
 EXP-101,2026-12-07,김동현,-,첫 SSD 기준 (표준 분할),ssdlite320_mobilenet_v3_large,320,35 (10+10+10+5),32,1e-3→1e-4→1e-5→1e-6,밝기·대비 ±15%,42,0.7438,-,4,"4단계(val loss 최저) 기준. 단계별 0.7251/0.7101/0.7434/0.7438. RTX 5070"
 EXP-DY,2026-12-07,김동연,EXP-101,독립 재현 (exp/dongyeon-ssd-fresh),ssdlite320_mobilenet_v3_large,320,35 (10+10+10+5),8,1e-3→1e-4→1e-5→1e-6,밝기·대비 ±15%,42,0.8358,-,-,"3단계 best (mAP 선택). 단계별 0.7960/0.8240/0.8358/0.8302. 2단계부터 백본 BN 고정, fp32. 차이 원인 후보: batch·BN·선택기준"
+EXP-001,2026-12-09,김동현,-,첫 YOLO 기준 (표준 분할),yolo11n,640,100,16,ultralytics 기본,ultralytics 기본,42,0.9734,-,3.5,"ultralytics best.pt(자체 mAP50-95 기준). 상위 4개만 남겨도 0.9734. 100에폭까지 계속 상승 중. RTX 5070"
