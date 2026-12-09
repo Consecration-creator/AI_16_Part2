@@ -129,8 +129,8 @@ NUM_CLASSES = len(cat_ids) + 1  # 배경(0) + 알약 56종 = 57
 train_ds = PillDetectionDataset(TRAIN_JSON, cat2idx, is_train=True)
 val_ds = PillDetectionDataset(VAL_JSON, cat2idx, is_train=False)
 
-train_loader = DataLoader(train_ds, batch_size=BATCH_SIZE, shuffle=True, num_workers=2, collate_fn=collate_fn, pin_memory=True)
-val_loader = DataLoader(val_ds, batch_size=2, shuffle=False, num_workers=2, collate_fn=collate_fn)
+train_loader = DataLoader(train_ds, batch_size=BATCH_SIZE, shuffle=True, num_workers=0, collate_fn=collate_fn, pin_memory=True)
+val_loader = DataLoader(val_ds, batch_size=2, shuffle=False, num_workers=0, collate_fn=collate_fn)
 print(f"Train: {len(train_ds)}장 | Val: {len(val_ds)}장 | Classes: {NUM_CLASSES}")
 
 """#Cell 3: Faster R-CNN ResNet50-FPN v2 모델 정의 및 이중으로 앵커를 자동으로 잡아주는 함수를 포함합니다.
