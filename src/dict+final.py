@@ -19,7 +19,7 @@ import torch.nn as nn
 from torchvision.models.detection import ssdlite320_mobilenet_v3_large
 from torchvision.models.detection.ssdlite import SSDLiteClassificationHead
 
-!pip install onnx onnxruntime
+#pip install onnx onnxruntime - 터미널에서 설치 필요 **필수!!!!
 
 """#빈 모바일용 SSDLite 모델 뼈대 생성
 
@@ -154,7 +154,9 @@ def convert_pth_to_mobile_onnx(pth_path, onnx_save_path, num_pill_classes):
         do_constant_folding=True,
         input_names=["image"],
         output_names=["boxes", "labels", "scores"],
+        dynamo=False,  # 최신 PyTorch 환경에서 torchvision Detection 모델 변환 오류 방지
     )
+
 
 
 
@@ -171,6 +173,8 @@ def convert_pth_to_mobile_onnx(pth_path, onnx_save_path, num_pill_classes):
 
 import onnx
 import onnxruntime as ort
+# 위에서 설치한 onnx, onnxruntime 라이브러리 import 
+#   pip install onnx onnxruntime - 터미널에서 설치 필요 **필수!!!!
 import numpy as np
 
 if __name__ == "__main__":
