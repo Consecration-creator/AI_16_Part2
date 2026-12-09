@@ -28,6 +28,14 @@ for exp in ["EXP-101", "EXP-102"]:
             if "best_val_loss" in checkpoint:
                 print("Best val loss:", checkpoint["best_val_loss"])
 
+            if "val_mAP75_95" in checkpoint:
+                print("Best val mAP75_95:", checkpoint["val_mAP75_95"])
+
+            if "cat2label" in checkpoint:
+                print("클래스 개수:", len(checkpoint["cat2label"]))
+                print("클래스 매핑 일부:")
+                print(list(checkpoint["cat2label"].items())[:5])
+
             state_dict = checkpoint.get(
                 "model_state_dict", checkpoint
             )
