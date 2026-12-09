@@ -125,9 +125,14 @@ def main():
             assert all(0 <= v <= 1 for v in (cx, cy, nw, nh)), f'0~1 범위 밖: {fn}'
 
     names_yaml = '\n'.join(f'  {to_yolo[cid]}: "{names[cid]}"' for cid in class_ids)
-    (out / 'data.yaml').write_text(
-        f'path: {out.resolve().as_posix()}\ntrain: images/train\nval: images/val\nnames:\n{names_yaml}\n', encoding='utf-8')
 
+    # data/yolo 폴더 생성
+    out.mkdir(parents=True, exist_ok=True)
+
+    (out / 'data.yaml').write_text(
+        f'path: {out.resolve().as_posix()}\ntrain: images/train\nval: images/val\nnames:\n{names_yaml}\n',
+        encoding='utf-8'
+    )
     # 평가용(src/evaluate.py) 정제 COCO: --ann data/coco_clean --images splits/val_ids.txt
     coco_dir = data / 'coco_clean'
     if coco_dir.exists():
