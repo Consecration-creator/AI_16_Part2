@@ -49,15 +49,25 @@ def main():
     ap.add_argument("--epochs", type=int, default=100)
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--device", default="mps")
     ap.add_argument("--weights", help="이미 학습한 가중치로 채점만")
     args = ap.parse_args()
 
     out = os.path.join("runs", args.exp)
     weights = args.weights
     if not weights:
-        YOLO(args.model).train(data="data/yolo/data.yaml", imgsz=args.imgsz, epochs=args.epochs,
-                               batch=args.batch, seed=args.seed, deterministic=True,
-                               project=os.path.abspath("runs"), name=args.exp, exist_ok=True)
+        YOLO(args.model).train(
+            data="data/yolo/data.yaml",
+            imgsz=args.imgsz,
+            epochs=args.epochs,
+            batch=args.batch,
+            seed=args.seed,
+            deterministic=True,
+            device=args.device,
+            project=os.path.abspath("runs"),
+            name=args.exp,
+            exist_ok=True
+        )
         weights = os.path.join(out, "weights", "best.pt")
 
     os.makedirs(out, exist_ok=True)
