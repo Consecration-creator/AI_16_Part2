@@ -26,7 +26,7 @@ from torchmetrics.detection.mean_ap import MeanAveragePrecision
 
 # 경로 설정 (로컬/코랩 공용)
 DATA_DIR = Path("data")
-TRAIN_JSON = DATA_DIR / "splits" / "train_syn.json"   # 합성 데이터 포함 987장
+
 VAL_JSON = DATA_DIR / "splits" / "val.json"           # 검증 34장
 WEIGHT_DIR = Path(r"C:\Users\redsi\Desktop\pill_weights") if os.name == "nt" else Path("weights")
 WEIGHT_DIR.mkdir(parents=True, exist_ok=True)
@@ -35,12 +35,15 @@ BEST_WEIGHT_PATH = WEIGHT_DIR / "best_frcnn_v2.pth"
 # 하이퍼파라미터 (Faster R-CNN v2 & RTX 50 최적화)
 BATCH_SIZE = 4
 GRAD_ACCUM = 2          # 실질 배치 크기 = 8
-EPOCHS = 15
-LR = 1.5e-4
-WEIGHT_DECAY = 1e-3
+
+
+
 MIN_SIZE = 800          # 알약 각인 보존용 고해상도 입력
 MAX_SIZE = 1333
-
+TRAIN_JSON = DATA_DIR / "splits" / "train.json"   # 원본 정제 데이터 187장
+EPOCHS = 80                                       # 80 에폭 확장
+LR = 1.5e-4                                       # 피크 학습률
+WEIGHT_DECAY = 5e-3                               # 장기 학습 과적합 방지용 가중치 감쇠 강화
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 print(f"Using device: {DEVICE}")
 
@@ -142,17 +145,19 @@ def build_frcnn_v2(num_classes):
         min_size=MIN_SIZE,
         max_size=MAX_SIZE,
         box_score_thresh=0.05,
-        box_detections_per_img=100
+        box_detections_per_img=100,
     )
     in_features = model.roi_heads.box_predictor.cls_score.in_features
     model.roi_heads.box_predictor = FastRCNNPredictor(in_features, num_classes)
     return model
+
 
 def filter_boxes(boxes, scores, labels, score_th=0.20, nms_iou=0.45, iomin_th=0.70):
     mask = scores >= score_th
     boxes, scores, labels = boxes[mask], scores[mask], labels[mask]
     if len(boxes) == 0:
         return boxes, scores, labels
+
     keep = torchvision.ops.nms(boxes, scores, nms_iou)
     boxes, scores, labels = boxes[keep], scores[keep], labels[keep]
 
@@ -172,11 +177,26 @@ def filter_boxes(boxes, scores, labels, score_th=0.20, nms_iou=0.45, iomin_th=0.
                 break
         if not suppress:
             final_keep.append(i)
+
     return boxes[final_keep], scores[final_keep], labels[final_keep]
+
 
 model = build_frcnn_v2(NUM_CLASSES).to(DEVICE)
 optimizer = torch.optim.AdamW(model.parameters(), lr=LR, weight_decay=WEIGHT_DECAY)
-scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=EPOCHS, eta_min=1e-6)
+
+# 1~5에폭 웜업 후 80에폭까지 1e-6으로 점진적 감쇠
+warmup_epochs = 5
+warmup_scheduler = torch.optim.lr_scheduler.LinearLR(
+    optimizer, start_factor=0.1, total_iters=warmup_epochs
+)
+cosine_scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+    optimizer, T_max=EPOCHS - warmup_epochs, eta_min=1e-6
+)
+scheduler = torch.optim.lr_scheduler.SequentialLR(
+    optimizer,
+    schedulers=[warmup_scheduler, cosine_scheduler],
+    milestones=[warmup_epochs],
+)
 scaler = torch.amp.GradScaler("cuda")
 
 """#Cell 4: AMP 고속 학습 및 검증 루프
