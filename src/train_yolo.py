@@ -49,6 +49,7 @@ def main():
     ap.add_argument("--epochs", type=int, default=100)
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--hsv-h", type=float, default=0.015)
     ap.add_argument("--device", default="mps")
     ap.add_argument("--weights", help="이미 학습한 가중치로 채점만")
     args = ap.parse_args()
