@@ -48,9 +48,14 @@ def main():
             'interaction': None,                   # 2차: DUR 병용금기 API
         }
 
-    OUT.parent.mkdir(exist_ok=True)
-    OUT.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding='utf-8')
-    print(f'{len(out)}종 저장: {OUT}')
+        OUT.parent.mkdir(parents=True, exist_ok=True)
+
+        OUT.write_text(
+            json.dumps(out, ensure_ascii=False, indent=2),
+            encoding='utf-8'
+        )
+
+        print(f'{len(out)}종 저장: {OUT}')
 
 
 if __name__ == '__main__':
