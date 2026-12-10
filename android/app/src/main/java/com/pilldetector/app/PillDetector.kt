@@ -5,9 +5,6 @@ import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
 import android.graphics.RectF
 import java.nio.FloatBuffer
 import kotlin.math.max
@@ -26,11 +23,16 @@ data class DetectionResult(
 
 /**
  * SSDLite320 MobileNetV3 ONNX 모델 추론기.
- * 전처리는 팀 저장소 src/play_fin.py 와 동일:
- *  - 긴 변을 320에 맞춰 비율 유지 리사이즈
- *  - 320x320 검은 캔버스의 좌상단(0,0)에 붙임
- *  - RGB, 0~1 (/255), NCHW float32
- * 정규화(mean/std)와 NMS는 모델 내부(torchvision transform/postprocess)에 포함되어 있음.
+ *
+ * 전처리: 학습 때와 똑같이 이미지를 비율 무시하고 320x320으로 바로 리사이즈(stretch), RGB /255, NCHW.
+ *  - 학습 코드는 원본 이미지를 그대로 넣고 torchvision 내부 transform이 320x320으로 늘려 맞춤.
+ *  - 비율 유지 + 검은 패딩(letterbox)으로 넣으면 학습 분포와 달라져 검출률이 크게 떨어짐
+ *    (val 34장 기준 recall 0.34 → stretch 0.86).
+ * 정규화(mean/std)와 NMS는 모델 내부에 포함.
+ *
+ * 멀리서 찍은 사진 대응: 학습 데이터는 알약이 화면의 약 30%를 차지하는 근접 사진이라
+ * 알약이 작게 찍히면 거의 못 찾음. 그래서 전체(1.0)와 중앙 확대(0.7, 0.5) 세 가지로 추론한 뒤
+ * 신뢰도 합이 가장 큰 결과를 고름 (축소 시뮬레이션에서 recall 0 → 0.87).
  */
 class PillDetector(context: Context) : AutoCloseable {
 
@@ -47,39 +49,49 @@ class PillDetector(context: Context) : AutoCloseable {
     }
 
     fun detect(bitmap: Bitmap): DetectionResult {
-        val scale = INPUT_SIZE.toFloat() / max(bitmap.width, bitmap.height)
-        val input = preprocess(bitmap, scale)
-
         val start = System.nanoTime()
+        var best: List<Detection> = emptyList()
+        var bestScore = -1f
+        for (crop in CROP_SCALES) {
+            val cw = max(1, (bitmap.width * crop).toInt())
+            val ch = max(1, (bitmap.height * crop).toInt())
+            val ox = (bitmap.width - cw) / 2
+            val oy = (bitmap.height - ch) / 2
+            val sub = if (crop >= 1f) bitmap else Bitmap.createBitmap(bitmap, ox, oy, cw, ch)
+            val dets = runOnce(sub).map { d ->
+                d.copy(box = RectF(d.box.left + ox, d.box.top + oy, d.box.right + ox, d.box.bottom + oy))
+            }
+            if (sub !== bitmap) sub.recycle()
+            val total = dets.sumOf { it.score.toDouble() }.toFloat()
+            if (total > bestScore + 1e-6f) {
+                bestScore = total
+                best = dets
+            }
+        }
+        val latencyMs = (System.nanoTime() - start) / 1_000_000
+        return DetectionResult(best, latencyMs)
+    }
+
+    /** 이미지 1장(또는 잘라낸 영역)을 320x320으로 늘려 한 번 추론. 박스는 그 이미지 좌표로 반환 */
+    private fun runOnce(bitmap: Bitmap): List<Detection> {
+        val input = preprocess(bitmap)
         val shape = longArrayOf(1, 3, INPUT_SIZE.toLong(), INPUT_SIZE.toLong())
-        val detections = OnnxTensor.createTensor(env, input, shape).use { tensor ->
+        return OnnxTensor.createTensor(env, input, shape).use { tensor ->
             session.run(mapOf(INPUT_NAME to tensor)).use { out ->
                 @Suppress("UNCHECKED_CAST")
                 val boxes = out.get(0).value as Array<FloatArray>
                 val labels = out.get(1).value as LongArray
                 val scores = out.get(2).value as FloatArray
-                postprocess(boxes, labels, scores, scale, bitmap.width, bitmap.height)
+                postprocess(boxes, labels, scores, bitmap.width, bitmap.height)
             }
         }
-        val latencyMs = (System.nanoTime() - start) / 1_000_000
-        return DetectionResult(detections, latencyMs)
     }
 
-    private fun preprocess(bitmap: Bitmap, scale: Float): FloatBuffer {
-        val newW = max(1, (bitmap.width * scale).toInt())
-        val newH = max(1, (bitmap.height * scale).toInt())
-        val resized = Bitmap.createScaledBitmap(bitmap, newW, newH, true)
-
-        val canvasBitmap = Bitmap.createBitmap(INPUT_SIZE, INPUT_SIZE, Bitmap.Config.ARGB_8888)
-        Canvas(canvasBitmap).apply {
-            drawColor(Color.BLACK)
-            drawBitmap(resized, 0f, 0f, Paint(Paint.FILTER_BITMAP_FLAG))
-        }
-        if (resized !== bitmap) resized.recycle()
-
+    private fun preprocess(bitmap: Bitmap): FloatBuffer {
+        val resized = Bitmap.createScaledBitmap(bitmap, INPUT_SIZE, INPUT_SIZE, true)
         val pixels = IntArray(INPUT_SIZE * INPUT_SIZE)
-        canvasBitmap.getPixels(pixels, 0, INPUT_SIZE, 0, 0, INPUT_SIZE, INPUT_SIZE)
-        canvasBitmap.recycle()
+        resized.getPixels(pixels, 0, INPUT_SIZE, 0, 0, INPUT_SIZE, INPUT_SIZE)
+        if (resized !== bitmap) resized.recycle()
 
         val plane = INPUT_SIZE * INPUT_SIZE
         val buffer = FloatBuffer.allocate(3 * plane)
@@ -97,10 +109,11 @@ class PillDetector(context: Context) : AutoCloseable {
         boxes: Array<FloatArray>,
         labels: LongArray,
         scores: FloatArray,
-        scale: Float,
-        origW: Int,
-        origH: Int,
+        w: Int,
+        h: Int,
     ): List<Detection> {
+        val sx = w.toFloat() / INPUT_SIZE
+        val sy = h.toFloat() / INPUT_SIZE
         return scores.indices
             .sortedByDescending { scores[it] }
             .filter { scores[it] >= CONF_THRESHOLD }
@@ -111,10 +124,10 @@ class PillDetector(context: Context) : AutoCloseable {
                     label = labels[i].toInt(),
                     score = scores[i],
                     box = RectF(
-                        (b[0] / scale).coerceIn(0f, origW.toFloat()),
-                        (b[1] / scale).coerceIn(0f, origH.toFloat()),
-                        (b[2] / scale).coerceIn(0f, origW.toFloat()),
-                        (b[3] / scale).coerceIn(0f, origH.toFloat()),
+                        (b[0] * sx).coerceIn(0f, w.toFloat()),
+                        (b[1] * sy).coerceIn(0f, h.toFloat()),
+                        (b[2] * sx).coerceIn(0f, w.toFloat()),
+                        (b[3] * sy).coerceIn(0f, h.toFloat()),
                     ),
                 )
             }
@@ -137,5 +150,8 @@ class PillDetector(context: Context) : AutoCloseable {
 
         /** 프로젝트 규칙: 이미지당 최대 4개 */
         const val MAX_PILLS = 4
+
+        /** 전체 + 중앙 확대 영역 비율. 멀리서 찍어 알약이 작을 때 확대 영역이 선택됨 */
+        val CROP_SCALES = floatArrayOf(1.0f, 0.7f, 0.5f)
     }
 }

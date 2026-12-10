@@ -12,8 +12,8 @@ android {
         applicationId = "com.pilldetector.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
         // 실제 폰(ARM)만 포함해 APK 용량 축소. 에뮬레이터용은 "x86_64" 추가
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }

@@ -127,7 +127,7 @@ private fun IdleView() {
         Text("알약 사진을 찍거나 골라 주세요", style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
         Text(
-            "한 장에 최대 4개까지 인식합니다.\n밝은 곳에서 알약이 겹치지 않게 찍으면 정확도가 올라갑니다.",
+            "한 장에 최대 4개까지 인식합니다.\n알약이 화면 가운데에 오도록, 밝은 곳에서 겹치지 않게 찍어 주세요.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
