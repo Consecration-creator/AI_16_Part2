@@ -66,6 +66,7 @@ pip install -r requirements.txt
 1. 데이터는 [팀 공유 드라이브](https://drive.google.com/drive/folders/152If9JJUX0wEt-_zdpwpfnK9ABF8Mnj4)에서 받습니다.
 2. `train_data.zip`, `test_images.zip`의 압축을 풀어 프로젝트 루트의 `data/` 폴더에 넣습니다.
 3. ⚠️ `TL_2_조합`, `TS_2_조합` 폴더는 사용하지 않습니다.
+4. Colab처럼 드라이브를 쓰기 어려우면 `python src/download_data.py`로 Kaggle에서 직접 받고, `python src/convert_labels.py --data <받은 경로>`로 실행합니다. (kagglehub, Kaggle API 인증 필요)
 
 ```
 data/
@@ -81,6 +82,7 @@ data/
 #    → data/yolo/ (학습용, data.yaml 포함), data/coco_clean/ (평가용), splits/
 #    data.yaml 경로는 실행한 컴퓨터 기준이라 환경마다 다시 만들어야 합니다
 python src/convert_labels.py
+python src/make_coco_splits.py   # COCO 형식 train/val json (SSD·Faster R-CNN·Cascade용) → data/splits/
 
 # 2) 학습
 python src/train.py --config configs/baseline.yaml   # TODO
@@ -90,12 +92,31 @@ python src/predict.py --weights runs/best.pt --out submissions/   # TODO
 
 # 4) 평가 (대회 지표 mAP@[0.75:0.95])
 python src/evaluate.py selftest                          # 평가 코드 자체 점검
+python src/eval_val_submission.py --weights <가중치>     # SSD 모델로 val 예측 CSV 생성 (제출과 같은 후처리)
 python src/evaluate.py val --ann data/coco_clean --images splits/val_ids.txt --pred preds_val.csv   # 표준 val 점수
 python src/evaluate.py check --sub submissions/sub.csv   # 제출 전 형식 검사 (Kaggle 제출 전 필수)
 ```
 
 > ⚠️ `data/coco_clean/`에는 다른 파일을 넣지 마세요. 평가 코드가 폴더 안 JSON을 전부 합쳐서, 라벨이 중복되면 오류 없이 점수가 틀어집니다.
-> 제외한 11장과 수정한 1건은 `splits/excluded.txt`와 PR #5 설명에 있습니다. YOLO 번호 ↔ 원래 알약 번호 대응표는 `splits/class_map.csv`입니다.
+> 제외한 이미지는 `splits/excluded.txt`, YOLO 번호 ↔ 원래 알약 번호 대응표는 `splits/class_map.csv`입니다.
+
+### 데이터 버전
+
+| 버전 (Git 태그) | train / val / 제외 | 변경 내용 |
+|---|---|---|
+| `DATA-V1` | 187 / 34 / 11 | 라벨 오류(누락·중복·좌표 오타) 이미지 제외, 오타 1건 수정 (PR #5) |
+| `DATA-V2` | 196 / 34 / 2 | 제외했던 9장의 박스를 직접 그려 복구 (PR #21) |
+| `DATA-V2.1` | 196 / 34 / 2 | 복구 박스 중 3개를 원본 평균 크기로 보정, 다운로드 코드 분리 |
+
+- val 34장은 모든 버전에서 같습니다. 그래서 버전이 달라도 val 점수를 비교할 수 있고, `experiments/log.csv`의 `data_version` 칸에 사용한 버전을 적습니다.
+- 예전 버전 데이터를 다시 만들 때는 해당 태그로 이동해서 실행한 뒤 main으로 돌아옵니다.
+
+```bash
+git switch --detach DATA-V2    # 태그 시점의 코드로 이동 (브랜치 없이 둘러보는 상태)
+python src/convert_labels.py
+python src/make_coco_splits.py
+git switch main
+```
 
 ## 5. 협업 규칙
 
