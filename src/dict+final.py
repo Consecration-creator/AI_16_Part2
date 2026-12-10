@@ -36,7 +36,9 @@ def build_empty_mobile_ssd(num_pill_classes):
 
     # [구역 1: 클래스 개수 설정] 0번 배경 클래스를 포함해 +1 설정
     total_classes = num_pill_classes + 1
-    model = ssdlite320_mobilenet_v3_large(weights=None)
+    # 학습 코드(weights=DEFAULT)는 reduced tail 백본(채널 480)을 쓰므로 같은 구조가 되도록 weights_backbone=None 지정
+    # (weights=None 만 주면 채널 960 구조가 만들어져 가중치 로드 시 size mismatch 발생)
+    model = ssdlite320_mobilenet_v3_large(weights=None, weights_backbone=None)
 
 
 
