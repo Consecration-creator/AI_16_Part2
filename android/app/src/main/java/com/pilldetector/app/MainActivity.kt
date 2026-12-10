@@ -1,6 +1,10 @@
 package com.pilldetector.app
 
-import android.net.Uri
+import android.Manifest
+import android.content.pm.PackageManager
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.core.content.ContextCompat
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -36,10 +40,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import java.io.File
 
 val BoxColors = listOf(Color(0xFF1E6FD9), Color(0xFFE5484D), Color(0xFF30A46C), Color(0xFFF5A524))
 
@@ -62,22 +64,29 @@ class MainActivity : ComponentActivity() {
 fun PillApp(vm: MainViewModel = viewModel()) {
     val context = LocalContext.current
     val state by vm.state.collectAsStateWithLifecycle()
-    var pendingUri by remember { mutableStateOf<Uri?>(null) }
+    var showCamera by remember { mutableStateOf(false) }
 
-    val takePicture = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
-        val uri = pendingUri
-        if (ok && uri != null) vm.analyze(uri)
-    }
     val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) vm.analyze(uri)
     }
+    val requestPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) showCamera = true
+        else Toast.makeText(context, "카메라 권한이 필요합니다", Toast.LENGTH_SHORT).show()
+    }
 
     fun launchCamera() {
-        val dir = File(context.cacheDir, "captures").apply { mkdirs() }
-        val file = File(dir, "pill_${System.currentTimeMillis()}.jpg")
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-        pendingUri = uri
-        takePicture.launch(uri)
+        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+            PackageManager.PERMISSION_GRANTED
+        if (granted) showCamera = true else requestPermission.launch(Manifest.permission.CAMERA)
+    }
+
+    if (showCamera) {
+        BackHandler { showCamera = false }
+        CameraScreen(
+            onCaptured = { uri -> showCamera = false; vm.analyze(uri) },
+            onClose = { showCamera = false },
+        )
+        return
     }
 
     Scaffold(
