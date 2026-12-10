@@ -6,7 +6,12 @@ import random
 import shutil
 from collections import defaultdict
 from pathlib import Path
+import kagglehub
 
+# Download latest version
+path = kagglehub.competition_download('ai-16-object-detection')
+
+print("Path to competition files:", path)
 # 원본 라벨 오타 수동 수정 (이미지로 직접 확인한 것만): (file_name, category_id) → [x, y, w, h]
 BBOX_FIXES = {
     ('K-003351-016262-018357_0_2_0_2_75_000_200.png', 18357): [567, 625, 311, 315],  # 원본 x=6567 (이미지 너비 976 초과)
