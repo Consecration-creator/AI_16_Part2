@@ -21,6 +21,7 @@
 | base_id | 비교 기준 실험 | EXP-001 |
 | changed | 기준에서 바꾼 것 하나 | imgsz 640→1024 |
 | model | 모델 | yolov8s |
+| data_version | 데이터 버전 (Git 태그와 같음) | DATA-V2 |
 | imgsz | 입력 크기 | 1024 |
 | epochs | 에폭 | 50 |
 | batch | 배치 크기 | 16 |
@@ -35,9 +36,9 @@
 ## 작성 예시
 
 ```csv
-id,date,owner,base_id,changed,model,imgsz,epochs,batch,lr,augment,seed,val_mAP75_95,kaggle,train_min,conclusion
+id,date,owner,base_id,changed,model,data_version,imgsz,epochs,batch,lr,augment,seed,val_mAP75_95,kaggle,train_min,conclusion
 EXP-001,2026-12-08,박삼호,,베이스라인,yolov8n,640,30,16,0.01,기본,42,0.420,0.410,20,기준점
-EXP-002,2026-12-09,김동현,EXP-001,imgsz 640→1024,yolov8n,1024,30,16,0.01,기본,42,0.460,,38,+0.04 채택
+EXP-002,2026-12-09,김동현,EXP-001,imgsz 640→1024,yolov8n,DATA-V1,1024,30,16,0.01,기본,42,0.460,,38,+0.04 채택
 ```
 
 > 위 숫자는 형식 예시일 뿐 실제 결과가 아닙니다.
