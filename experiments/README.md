@@ -60,6 +60,8 @@ log.sort_values("val_mAP75_95", ascending=False).head()
 - 첫 번째 숫자는 모델 계열을, 나머지 두 자리는 개별 실험을 구분한다.
   - `EXP-0XX`: YOLO
   - `EXP-1XX`: SSD / SSDLite
+  - `EXP-2XX`: Faster R-CNN
+  - `EXP-3XX`: Cascade R-CNN
   - 기타 모델은 팀 협의 후 번호를 배정한다.
 - 실험 시작 전 Notion 실험계획표에서 번호와 담당자를 확인하여 중복 실험을 방지한다.
 - GitHub 실험 기록, 학습 결과 폴더, 가중치, 제출 CSV 및 Kaggle Description에 동일한 실험 번호를 사용한다.
