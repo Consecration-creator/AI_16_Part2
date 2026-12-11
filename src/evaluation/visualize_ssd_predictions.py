@@ -1,12 +1,13 @@
 import os
 import random
 import importlib.util
+from pathlib import Path
 import torch
 from PIL import Image, ImageDraw, ImageFont
 import torchvision.transforms.functional as F
 
 # 기존 학습 파일에서 클래스/함수 불러오기
-spec = importlib.util.spec_from_file_location("train_mod", "src/mobile_ssd320_lite_model(최종본)(증강수정).py")
+spec = importlib.util.spec_from_file_location("train_mod", Path(__file__).resolve().parents[1] / "models" / "ssdlite_320.py")
 train_mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(train_mod)
 

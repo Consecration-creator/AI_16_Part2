@@ -42,7 +42,16 @@ AI_16_Part2/
 ├── README.md
 ├── requirements.txt
 ├── notebooks/        # 각자 실험 노트북 (01_eda_이름.ipynb 형식)
-├── src/              # 공통 코드 (데이터 변환, 학습, 추론)
+├── src/              # 공통 코드
+│   ├── data/         # 데이터 다운로드·라벨 정제·분할
+│   ├── data_aug/     # 데이터 증강·합성·QC
+│   ├── models/       # 모델 정의·학습
+│   ├── evaluation/   # 성능 평가·검증·시각화
+│   ├── inference/    # 추론·제출 파일 생성
+│   ├── deployment/   # 모델 변환(ONNX)
+│   └── drug_db/      # 의약품 데이터베이스 관련 코드
+├── datasets/         # 데이터 버전 명세·검수 기록
+├── docs/             # 기술 문서 및 이전 경로 안내
 ├── configs/          # 실험 설정 파일
 ├── splits/           # 표준 train/val 분할, 클래스 대응표, 제외 목록 (모두 같은 것 사용)
 ├── experiments/      # 실험 기록 (log.csv)
@@ -63,10 +72,10 @@ pip install -r requirements.txt
 
 ### 데이터 준비
 
-1. 데이터는 [팀 공유 드라이브](https://drive.google.com/drive/folders/152If9JJUX0wEt-_zdpwpfnK9ABF8Mnj4)에서 받습니다.
+1. 데이터는 팀 노션에 안내된 공유 드라이브에서 받습니다.
 2. `train_data.zip`, `test_images.zip`의 압축을 풀어 프로젝트 루트의 `data/` 폴더에 넣습니다.
 3. ⚠️ `TL_2_조합`, `TS_2_조합` 폴더는 사용하지 않습니다.
-4. Colab처럼 드라이브를 쓰기 어려우면 `python src/download_data.py`로 Kaggle에서 직접 받고, `python src/convert_labels.py --data <받은 경로>`로 실행합니다. (kagglehub, Kaggle API 인증 필요)
+4. Colab처럼 드라이브를 쓰기 어려우면 `python src/data/download_data.py`로 Kaggle에서 직접 받고, `python src/data/convert_labels.py --data <받은 경로>`로 실행합니다. (kagglehub, Kaggle API 인증 필요)
 
 ```
 data/
@@ -77,25 +86,23 @@ data/
 
 ### 실행
 
+모든 명령은 저장소 루트에서 실행합니다. 기존 src 최상위 스크립트는 하위 폴더로 이동했습니다. [이전 → 새 경로 표](docs/repository-structure.md)를 참고하세요.
+
 ```bash
 # 1) 정제 + YOLO 변환 + train/val 분할 (처음 한 번, Colab 등 새 환경에서도 한 번)
 #    → data/yolo/ (학습용, data.yaml 포함), data/coco_clean/ (평가용), splits/
 #    data.yaml 경로는 실행한 컴퓨터 기준이라 환경마다 다시 만들어야 합니다
-python src/convert_labels.py
-python src/make_coco_splits.py   # COCO 형식 train/val json (SSD·Faster R-CNN·Cascade용) → data/splits/
+python src/data/convert_labels.py
+python src/data/make_coco_splits.py   # COCO 형식 train/val json (SSD·Faster R-CNN·Cascade용) → data/splits/
 
-# 2) 학습
-python src/train.py --config configs/baseline.yaml   # TODO
-
-# 3) 추론 및 제출 파일 생성
-python src/predict.py --weights runs/best.pt --out submissions/   # TODO
-
-# 4) 평가 (대회 지표 mAP@[0.75:0.95])
-python src/evaluate.py selftest                          # 평가 코드 자체 점검
-python src/eval_val_submission.py --weights <가중치>     # SSD 모델로 val 예측 CSV 생성 (제출과 같은 후처리)
-python src/evaluate.py val --ann data/coco_clean --images splits/val_ids.txt --pred preds_val.csv   # 표준 val 점수
-python src/evaluate.py check --sub submissions/sub.csv   # 제출 전 형식 검사 (Kaggle 제출 전 필수)
+# 2) 평가 (대회 지표 mAP@[0.75:0.95])
+python src/evaluation/evaluate.py selftest                          # 평가 코드 자체 점검
+python src/evaluation/eval_val_submission.py --weights <가중치>     # SSD 모델로 val 예측 CSV 생성 (제출과 같은 후처리)
+python src/evaluation/evaluate.py val --ann data/coco_clean --images splits/val_ids.txt --pred preds_val.csv   # 표준 val 점수
+python src/evaluation/evaluate.py check --sub submissions/sub.csv   # 제출 전 형식 검사 (Kaggle 제출 전 필수)
 ```
+
+모델별 학습 및 추론 스크립트는 [src/models/](src/models/), [src/inference/](src/inference/)에서 확인합니다. 모델별 실행 환경과 인자가 다릅니다.
 
 > ⚠️ `data/coco_clean/`에는 다른 파일을 넣지 마세요. 평가 코드가 폴더 안 JSON을 전부 합쳐서, 라벨이 중복되면 오류 없이 점수가 틀어집니다.
 > 제외한 이미지는 `splits/excluded.txt`, YOLO 번호 ↔ 원래 알약 번호 대응표는 `splits/class_map.csv`입니다.
@@ -113,12 +120,15 @@ python src/evaluate.py check --sub submissions/sub.csv   # 제출 전 형식 검
 
 ```bash
 git switch --detach DATA-V2    # 태그 시점의 코드로 이동 (브랜치 없이 둘러보는 상태)
+# 아래 명령은 DATA-V2 태그 당시의 경로입니다.
 python src/convert_labels.py
 python src/make_coco_splits.py
 git switch main
 ```
 
 ## 5. 협업 규칙
+
+상세 규칙은 [CONTRIBUTING.md](CONTRIBUTING.md)를 참고합니다.
 
 ### 브랜치
 
@@ -130,7 +140,7 @@ git switch main
 ### 커밋 메시지
 
 ```
-<type>: <내용>
+type(scope): 설명
 ```
 
 | type | 쓰는 경우 |
@@ -141,7 +151,7 @@ git switch main
 | docs | 문서 수정 |
 | refactor | 코드 정리 |
 
-예: `feat: 라벨을 YOLO 형식으로 변환`, `exp: imgsz 640 → 1024 비교`
+예: `feat(data): 라벨을 YOLO 형식으로 변환`, `exp(yolo): imgsz 640 → 1024 비교`
 
 ### 그 밖의 규칙
 

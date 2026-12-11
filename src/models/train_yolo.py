@@ -5,18 +5,22 @@ YOLO 번호(0~55)를 splits/class_map.csv로 원래 category_id로 되돌리고 
 ultralytics가 고르는 best.pt는 자기 지표(mAP50-95 위주) 기준이라 대회 지표와 조금 다를 수 있습니다
 
 사용법
-  python src/train_yolo.py --exp EXP-001                       # yolo11n, imgsz 640, 100 epochs
-  python src/train_yolo.py --exp EXP-002 --imgsz 960
-  python src/train_yolo.py --exp EXP-001 --weights runs/EXP-001/weights/best.pt   # 채점
+  python src/models/train_yolo.py --exp EXP-001                       # yolo11n, imgsz 640, 100 epochs
+  python src/models/train_yolo.py --exp EXP-002 --imgsz 960
+  python src/models/train_yolo.py --exp EXP-001 --weights runs/EXP-001/weights/best.pt   # 채점
 """
 import argparse
 import json
 import os
+import sys
+from pathlib import Path
 
 import pandas as pd
 from ultralytics import YOLO
 
-from evaluate import load_gt, map_75_95
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from src.evaluation.evaluate import load_gt, map_75_95
 
 VAL_DIR = "data/yolo/images/val"
 

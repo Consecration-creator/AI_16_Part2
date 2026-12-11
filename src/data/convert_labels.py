@@ -10,12 +10,12 @@ from pathlib import Path
 # 원본 라벨 오타 수동 수정 (이미지로 직접 확인한 것만): (file_name, category_id) → [x, y, w, h]
 BBOX_FIXES = {
     ('K-003351-016262-018357_0_2_0_2_75_000_200.png', 18357): [567, 625, 311, 315],  # 원본 x=6567 (이미지 너비 976 초과)
-    # 중복 박스: 다른 알약 좌표가 복사돼 있던 것을 이미지 보고 다시 그림 (src/label_restore.py, 2026-12-09)
+    # 중복 박스: 다른 알약 좌표가 복사돼 있던 것을 이미지 보고 다시 그림 (src/data/label_restore.py, 2026-12-09)
     ('K-001900-016548-019607-033009_0_2_0_2_70_000_200.png', 16548): [99, 866, 236, 230],  # V2.1: 같은 약 원본 평균 크기로 보정
     ('K-003351-020238-031863_0_2_0_2_70_000_200.png', 20238): [586, 287, 219, 223],
 }
 
-# 라벨 누락 복구: 사진엔 있는데 박스가 없던 알약 (src/label_restore.py, 2026-12-09). val 조합 2장은 val 유지를 위해 보류
+# 라벨 누락 복구: 사진엔 있는데 박스가 없던 알약 (src/data/label_restore.py, 2026-12-09). val 조합 2장은 val 유지를 위해 보류
 BBOX_ADDS = {
     ('K-003351-013900-021325_0_2_0_2_70_000_200.png', 3351): [384, 834, 185, 191],
     ('K-003351-013900-036637_0_2_0_2_70_000_200.png', 3351): [428, 866, 189, 191],
@@ -144,7 +144,7 @@ def main():
     (out / 'data.yaml').write_text(
         f'path: {out.resolve().as_posix()}\ntrain: images/train\nval: images/val\nnames:\n{names_yaml}\n', encoding='utf-8')
 
-    # 평가용(src/evaluate.py) 정제 COCO: --ann data/coco_clean --images splits/val_ids.txt
+    # 평가용(src/evaluation/evaluate.py) 정제 COCO: --ann data/coco_clean --images splits/val_ids.txt
     coco_dir = data / 'coco_clean'
     if coco_dir.exists():
         shutil.rmtree(coco_dir)  # evaluate.py가 폴더 안 JSON을 전부 합치므로 annotations.json 하나만 남긴다

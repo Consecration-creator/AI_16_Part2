@@ -186,7 +186,7 @@ if __name__ == "__main__":
         else:
             print(f"테스트 이미지('{TEST_IMG}')를 현재 폴더에 넣어주세요.")
     else:
-        print("먼저 '1_convert_to_onnx.py'를 실행해 모델과 이름표를 생성해주세요.")
+        print("먼저 'src/deployment/export_ssdlite_onnx.py'를 실행해 모델과 이름표를 생성해주세요.")
 
 """##모바일에서 구동되는지 실험해보기위해서 설치해야하는 파일.
 
@@ -194,11 +194,11 @@ if __name__ == "__main__":
 
 ---
 
-###바탕화면 pill_weights 폴더 속 파일 2개: 1단계 코드(1_convert_to_onnx.py)를 실행해 미리 만들어 둔 pill_mobile.onnx와 class_map.json (pill_dictionary.json도 있으면 같이 넣기)
+###바탕화면 pill_weights 폴더 속 파일 2개: 1단계 코드(src/deployment/export_ssdlite_onnx.py)를 실행해 미리 만들어 둔 pill_mobile.onnx와 class_map.json (pill_dictionary.json도 있으면 같이 넣기)
 
 
 ---
-### 판별할 알약 사진 1장: 코드 파일과 같은 폴더에 test_pill.jpg라는 이름으로 알약 사진 1장 넣어두기
+### 판별할 알약 사진 1장: 저장소 루트에 test_pill.jpg라는 이름으로 알약 사진 1장 넣어두기
 
-#위의 사항이 다 갖추어 졌으면 python 2_mobile_predict.py 이 코드를 터미널 창에서 실행.
+#위의 사항이 다 갖추어 졌으면 python src/inference/predict_mobile_onnx.py 이 코드를 터미널 창에서 실행.
 """
