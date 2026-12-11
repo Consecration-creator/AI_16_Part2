@@ -228,3 +228,15 @@ data/
 *.pth
 runs/
 *.zip
+
+# DATA-V3 local generated artifacts and copied review inputs
+/external_data/
+/deliverables/
+/aug150_sample_qc/
+/.venv_*/
+/additional_mask_review_completed.csv
+/antigravity_mask_review_completed.csv
+/antigravity_reserve_review_16688.csv
+/antigravity_reserve_review_16688_fixed.csv
+/antigravity_reserve_review_extra.csv
+/gemini_class_review_completed.csv
