@@ -37,7 +37,7 @@
 
 허용 type: feat, fix, exp, docs, refactor, test, chore, submit. GitHub 자동 생성 merge commit 및 이미 공유된 기록은 그대로 둡니다.
 
-Python 파일·함수: snake_case, 클래스: PascalCase, 상수: UPPER_SNAKE_CASE. 파일명에 공백, 괄호, '+', '최종본', 개인 이름 대신 역할과 기능을 사용합니다. 단, 기존 경로는 호환성과 실행 검증 없이 변경하지 않습니다.
+Python 파일·함수: snake_case, 클래스: PascalCase, 상수: UPPER_SNAKE_CASE. 파일명에 공백, 괄호, '+', '최종본', 개인 이름 대신 역할과 기능을 사용합니다. 기존 경로를 변경할 때는 이전→새 경로 표, 참조 수정, 실행 검증 및 팀원 공지가 필요합니다.
 실험 ID: EXP-xxx, 데이터 버전: DATA-Vx 또는 명시된 변형명. 기존 ID/태그는 유지합니다.
 
 ## 검증과 데이터
@@ -47,7 +47,7 @@ Python 파일·함수: snake_case, 클래스: PascalCase, 상수: UPPER_SNAKE_CA
 - [DATA-V3-AUG150 데이터 카드](datasets/DATA-V3-AUG150/README.md)에 등록된 합성 데이터는 실제 데이터와 구분하며, 패키지 등록은 학습 사용 승인과 다릅니다. 검수 및 대회 규정 확인 상태를 명시합니다.
 - 제출·실험은 [실험 기록](experiments/log.csv) 및 [실험 규칙](experiments/README.md)에 연결합니다.
 - 실패·중단된 실험도 결과/원인/다음 조치를 기록합니다.
-- 소스 이동 시 import, subprocess, 노트북, 문서, Android, 가중치 로딩 경로 확인 및 실행/평가 회귀 검증이 필요합니다.
+- 소스 이동 시 import, subprocess, 노트북, 문서, Android, 가중치 로딩 경로 확인 및 실행/평가 회귀 검증이 필요합니다. 이전 경로를 없애는 경우 영향 범위와 변경된 실행 명령을 PR에 명시합니다.
 
 ## 추가 문서
 

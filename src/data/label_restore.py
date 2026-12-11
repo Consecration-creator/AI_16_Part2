@@ -1,7 +1,7 @@
 """라벨 복구용 미니 툴: 9장을 차례로 띄워서 빠진 알약에 박스를 드래그하면 restore_boxes.json에 저장한다.
 
 실행 (레포 루트, Anaconda Prompt):
-    python src/label_restore.py
+    python src/data/label_restore.py
 조작: 마우스로 드래그해서 박스 그리기 (다시 드래그하면 고쳐짐) → Enter = 저장하고 다음 장
       돋보기(툴바)로 확대해서 그리면 더 정확하다. 확대 모드는 다시 눌러서 꺼야 드래그가 된다.
 """

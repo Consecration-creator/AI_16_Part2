@@ -2,6 +2,7 @@ import os
 import csv
 import time
 import importlib.util
+from pathlib import Path
 import torch
 import torch.optim as optim
 from torch.utils.data import DataLoader
@@ -10,7 +11,7 @@ from PIL import Image
 import torchvision.transforms.functional as F
 from torchmetrics.detection.mean_ap import MeanAveragePrecision
 
-spec = importlib.util.spec_from_file_location("train_mod", "src/mobile_ssd320_lite_model(최종본)(증강수정).py")
+spec = importlib.util.spec_from_file_location("train_mod", Path(__file__).resolve().parents[1] / "models" / "ssdlite_320.py")
 train_mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(train_mod)
 

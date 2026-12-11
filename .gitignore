@@ -223,7 +223,7 @@ __marimo__/
 .streamlit/secrets.toml
 
 # 프로젝트 데이터·가중치 (용량 큼)
-data/
+/data/
 *.pt
 *.pth
 runs/

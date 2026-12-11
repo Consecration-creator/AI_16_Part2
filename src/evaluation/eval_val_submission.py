@@ -1,14 +1,15 @@
 """make_submission.py와 같은 후처리로 val 34장 예측 CSV를 만든다 (Kaggle 점수와 같은 조건으로 val 채점용).
 
 실행 (레포 루트):
-    python src/eval_val_submission.py                                   # 제출과 같은 조건 (conf 0.25, 이미지당 최대 4개)
-    python src/eval_val_submission.py --conf 0.001 --out preds_val_low.csv  # 임계값만 낮춘 비교용
+    python src/evaluation/eval_val_submission.py                                   # 제출과 같은 조건 (conf 0.25, 이미지당 최대 4개)
+    python src/evaluation/eval_val_submission.py --conf 0.001 --out preds_val_low.csv  # 임계값만 낮춘 비교용
 채점:
-    python src/evaluate.py val --pred preds_val.csv --ann data/coco_clean --images splits/val_ids.txt
+    python src/evaluation/evaluate.py val --pred preds_val.csv --ann data/coco_clean --images splits/val_ids.txt
 """
 import argparse
 import csv
 import importlib.util
+from pathlib import Path
 import json
 import os
 
@@ -17,7 +18,7 @@ import torchvision.transforms.functional as F
 from PIL import Image
 from torchvision.ops import nms
 
-spec = importlib.util.spec_from_file_location("train_mod", "src/mobile_ssd320_lite_model(최종본)(증강수정).py")
+spec = importlib.util.spec_from_file_location("train_mod", Path(__file__).resolve().parents[1] / "models" / "ssdlite_320.py")
 train_mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(train_mod)
 

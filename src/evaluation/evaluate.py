@@ -2,13 +2,13 @@
 
 사용법
   # val 예측 평가 (예측 CSV는 제출 파일과 같은 형식, image_id는 annotation JSON의 images.id)
-  python src/evaluate.py val --pred preds_val.csv [--images val_images.txt]
+  python src/evaluation/evaluate.py val --pred preds_val.csv [--images val_images.txt]
 
   # 제출 파일 형식 검사
-  python src/evaluate.py check --sub submissions/sub.csv
+  python src/evaluation/evaluate.py check --sub submissions/sub.csv
 
   # 평가 코드 자체 점검
-  python src/evaluate.py selftest
+  python src/evaluation/evaluate.py selftest
 """
 import argparse
 import contextlib

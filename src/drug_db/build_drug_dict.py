@@ -1,7 +1,7 @@
 """약품 사전(drug_full_dictionary.json) 1차: 대회 라벨 JSON의 약 정보로 56종 사전 생성.
 
 실행 (레포 루트, convert_labels.py 실행 후):
-    python src/build_drug_dict.py
+    python src/drug_db/build_drug_dict.py
 
 키: item_seq(품목기준코드). 모델 출력 → splits/class_map.csv(ssd_label → item_seq) → 사전.
 efficacy/dosage/interaction은 2차(식약처 API)에서 채운다.

@@ -5,8 +5,8 @@
       두 파일 모두 categories 56종 전체를 담아 클래스 번호가 어긋나지 않게 함.
 
 사용법
-  python src/convert_labels.py      # 먼저 한 번
-  python src/make_coco_splits.py
+  python src/data/convert_labels.py      # 먼저 한 번
+  python src/data/make_coco_splits.py
   이미지 폴더는 data/train_images 입니다.
 """
 import json
