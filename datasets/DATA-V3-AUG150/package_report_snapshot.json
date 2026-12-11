@@ -1,0 +1,47 @@
+{
+  "source": "2026-12-10 사용자 제공 package_data_v3_aug150.py --build 터미널 로그 기반 요약 (원본 JSON 그대로 복사한 것이 아님)",
+  "data_version": "DATA V3 — AUG150",
+  "integrity": "PASS",
+  "sample_qc": {
+    "status": "PENDING_OR_ISSUES",
+    "expected_sample_count": 162,
+    "reviewed": 0,
+    "decisions": {
+      "PENDING": 162
+    },
+    "review_sha256": "db1ac8b90baa564dae9a7ee7feaa6f1b2bdf8c179613a55b0285c485687d2b69"
+  },
+  "full_visual_qc_decisions": {
+    "PENDING": 2495
+  },
+  "known_full_qc_issues": 0,
+  "training_approved": false,
+  "upload_performed": false,
+  "real_data_included": false,
+  "legacy_benchmark_included": false,
+  "total_images": 2495,
+  "total_objects": 8400,
+  "synthetic_train": {
+    "images": 1996,
+    "objects": 6720,
+    "per_class": 120
+  },
+  "synthetic_val": {
+    "images": 499,
+    "objects": 1680,
+    "per_class": 30
+  },
+  "classes": 56,
+  "source_hash_overlap": 0,
+  "fallback_events": 11,
+  "sample_priority_candidates": 11,
+  "package_status": "PACKAGED_INTEGRITY_PASS_VISUAL_QC_PENDING",
+  "visual_qc_scope": "sample only; not full-image approval",
+  "competition_rules_approval": "NOT_VERIFIED",
+  "archives": {
+    "DATA_V3_AUG150.zip": {
+      "sha256": "3693addd337b1d38863eae2807a8c958fcc4ced6fda671cd4a839273ecf90cbb",
+      "size_bytes": 4478992970
+    }
+  }
+}
