@@ -28,7 +28,7 @@ from torch.utils.data import Dataset, DataLoader
 import torchvision
 print = functools.partial(print, flush=True)
 
-EXP = "EXP-203b"
+EXP = "EXP-203-25k"   # 25k 전체 학습 (실패 기록용), --only56 이면 EXP-203
 ROOT = "data_v3_merged/data"
 IMG_DIR = f"{ROOT}/train_images"
 TRAIN_JSON = f"{ROOT}/splits/train_merged.json"
