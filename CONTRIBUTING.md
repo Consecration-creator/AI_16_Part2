@@ -24,7 +24,7 @@
 | refactor | refactor/source-structure |
 | fix | fix/label-mapping |
 
-기존 브랜치 이름을 강제로 변경하지 않습니다.
+기존 브랜치 이름을 강제로 변경하지 않습니다. 새 브랜치는 위 규칙을 적용하고, 진행 중인 브랜치는 작업 완료 후 정리합니다.
 
 커밋: `type(scope): 변경 목적` (설명은 한국어 또는 영어, 한 가지 목적씩)
 - `feat(data): add synthetic augmentation pipeline`
@@ -44,6 +44,7 @@ Python 파일·함수: snake_case, 클래스: PascalCase, 상수: UPPER_SNAKE_CA
 
 - 원본 이미지, 체크포인트, ZIP, 가상환경, 개인 인증정보는 Git에 올리지 않습니다. Drive에 두고 버전·경로·해시·검수 상태를 기록합니다.
 - 표준 실험 비교는 기존 실제 val 34장 기준이며 합성 val 결과는 별도 기록합니다.
+- [DATA-V3-AUG150 데이터 카드](datasets/DATA-V3-AUG150/README.md)에 등록된 합성 데이터는 실제 데이터와 구분하며, 패키지 등록은 학습 사용 승인과 다릅니다. 검수 및 대회 규정 확인 상태를 명시합니다.
 - 제출·실험은 [실험 기록](experiments/log.csv) 및 [실험 규칙](experiments/README.md)에 연결합니다.
 - 실패·중단된 실험도 결과/원인/다음 조치를 기록합니다.
 - 소스 이동 시 import, subprocess, 노트북, 문서, Android, 가중치 로딩 경로 확인 및 실행/평가 회귀 검증이 필요합니다.

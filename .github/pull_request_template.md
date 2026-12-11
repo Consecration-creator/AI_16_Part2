@@ -8,7 +8,7 @@
 - Experiment ID: 해당 없으면 N/A
 - 데이터 버전:
 - 실제 val / 합성 val 구분:
-- 관련 Notion / Drive / 이슈:
+- 관련 Notion / 이슈 / 팀 Drive 경로(비공개 공유 URL 제외):
 
 ## 검증 결과
 - 실행 환경 / 명령:
