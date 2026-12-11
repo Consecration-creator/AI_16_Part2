@@ -294,7 +294,7 @@ def train(a):
         r, _ = evaluate(model, D, dev, a.workers)
         (s1, s5), (h1, h5) = r["학습한 약"], r["사전으로만 본 약"]
         score = np.nanmean([s1, h1]); flag = ""
-        if score > best:
+        if score >= best:   # 같은 점수면 늦은 에폭 (val 이 일찍 1.0 에 닿는 경우)
             best = score; flag = "  >>> best 저장"
             torch.save(model.state_dict(), BEST)
             torch.save({"head": head.state_dict(), "codes": D["codes"], "epoch": ep, "score": score}, BEST.replace(".pth", "_head.pth"))
