@@ -1,68 +1,91 @@
-# 💊 AI_16_Part2 · 알약 탐지 프로젝트
+<div align="center">
 
-> 으쌰 으쌰!
+# Health Eat | 알약 객체 탐지
 
-> 코드잇 AI 부트캠프 초급 프로젝트 · 2팀
-> 기간: 2026.12.07 ~ 2026.12.23
-> 팀 노션: [협업 페이지](https://app.notion.com/p/dongyeonkim/173ec96f44898336b148018951983a11)
+**사진 한 장에서 알약의 위치와 종류를 탐지하는 AI 프로젝트**
 
-## 1. 프로젝트 소개
+코드잇 AI 부트캠프 · AI Engineer 16기 · Part 2 · 2팀  
+2026.12.07 – 2026.12.23 · 개발 및 실험 진행 중
 
-헬스케어 서비스 **Health Eat**은 사용자가 찍은 알약 사진으로 어떤 약인지 알려 주는 기능을 만들려고 합니다.
-이 프로젝트에서는 이미지 한 장에 있는 **알약(최대 4개)의 위치(bounding box)와 종류(class)**를 찾는 객체 탐지 모델을 만듭니다.
+[프로젝트 소개](#프로젝트-소개) · [데이터](#데이터-버전) · [실험 결과](#실험-및-평가) · [실행 방법](#시작하기) · [Android 앱](#android-앱) · [팀원](#팀원-및-역할)
 
-- 입력: 알약 이미지
-- 출력: 알약마다 클래스, 바운딩 박스 좌표, 신뢰도
-- 평가: Kaggle 대회 (mAP)
+</div>
 
-## 2. 팀원과 역할
+| 탐지 클래스 | 이미지당 탐지 대상 | 표준 검증 이미지 | 합성 확장 패키지 |
+| :---: | :---: | :---: | :---: |
+| **56종** | **최대 4개** | **34장** | **2,495장** |
 
-| 이름 | 역할 | GitHub |
-|---|---|---|
-| 김동연 | PM | [@spy630-ux](https://github.com/spy630-ux) |
-| 전한길 | Data Engineer | [@hangil-jeon](https://github.com/hangil-jeon) |
-| 박삼호 | Model Architect | [@Consecration-creator](https://github.com/Consecration-creator) |
-| 김동현 | Experimentation Lead | [@kimdonghyeon18](https://github.com/kimdonghyeon18) |
-| 고나연 | Inference & Submission | [@konayeonbusiness-design](https://github.com/konayeonbusiness-design) |
+> 합성 데이터는 패키지 등록 상태이며, 육안 검수·학습 사용 승인·대회 규정 검증은 완료되지 않았습니다.
 
-### 역할 설명
+## 프로젝트 소개
 
-| 역할 | 담당 업무 |
-|---|---|
-| PM | 일정 관리, 회의, 보고서 총괄, Kaggle 제출 횟수 관리 |
-| Data Engineer | EDA, 라벨 형식 변환, 데이터 분할 |
-| Model Architect | 모델 선정, 학습 파이프라인 |
-| Experimentation Lead | 하이퍼파라미터·증강 실험, 실험 기록 |
-| Inference & Submission | 추론, 후처리(NMS, threshold), 제출 파일 검증, 오류 분석 |
+**Health Eat**은 사용자가 찍은 알약 사진으로 어떤 약인지 알려 주는 기능을 목표로 하는 헬스케어 서비스 프로젝트입니다.
 
-## 3. 폴더 구조
+| 입력 | 처리 | 출력 |
+| --- | --- | --- |
+| 알약 이미지 | 객체 탐지 · 분류 · 후처리 | 알약별 클래스, 바운딩 박스, 신뢰도 |
+| 카메라/갤러리 이미지 | 온디바이스 ONNX 추론 (Android) | 탐지 결과 및 의약품 정보 |
 
-```
-AI_16_Part2/
-├── README.md
-├── requirements.txt
-├── notebooks/        # 각자 실험 노트북 (01_eda_이름.ipynb 형식)
-├── src/              # 공통 코드
-│   ├── data/         # 데이터 다운로드·라벨 정제·분할
-│   ├── data_aug/     # 데이터 증강·합성·QC
-│   ├── models/       # 모델 정의·학습
-│   ├── evaluation/   # 성능 평가·검증·시각화
-│   ├── inference/    # 추론·제출 파일 생성
-│   ├── deployment/   # 모델 변환(ONNX)
-│   └── drug_db/      # 의약품 데이터베이스 관련 코드
-├── datasets/         # 데이터 버전 명세·검수 기록
-├── docs/             # 기술 문서 및 이전 경로 안내
-├── configs/          # 실험 설정 파일
-├── splits/           # 표준 train/val 분할, 클래스 대응표, 제외 목록 (모두 같은 것 사용)
-├── experiments/      # 실험 기록 (log.csv)
-└── submissions/      # Kaggle 제출 CSV
-```
+대회에서 사용하는 평가지표는 **mAP@[0.75:0.95]**입니다. 높은 IoU 기준에서 정확한 박스 위치와 클래스 구분이 중요합니다.
 
-> `data/`, 학습 가중치(`*.pt`), `runs/`는 용량이 커서 GitHub에 올리지 않습니다. (`.gitignore` 참고)
+> 이 프로젝트는 교육용 프로토타입이며, 의약품 판별 결과가 전문적인 의학적 판단을 대체하지 않습니다.
 
-## 4. 시작하기
+### 프로젝트 바로가기
 
-### 환경 설정
+| 문서 | 내용 |
+| --- | --- |
+| [팀 Notion](https://app.notion.com/p/dongyeonkim/173ec96f44898336b148018951983a11) | 팀 일정 · 업무 · 의사결정 |
+| [데이터 버전](datasets/README.md) | 데이터 구성 · 검수 상태 · 배포 안내 |
+| [실험 로그](experiments/log.csv) · [기록 규칙](experiments/README.md) | 실험 조건 · 평가 결과 · 실패 기록 |
+| [Kaggle 제출 파일](submissions/) | 제출 CSV 및 후처리 결과 |
+| [Android 앱](android/README.md) | 모바일 추론 · 빌드 안내 |
+| [협업 규칙](CONTRIBUTING.md) · [저장소 구조](docs/repository-structure.md) | 브랜치 · PR · 경로 이전 안내 |
+
+## 데이터 버전
+
+| 버전 | 실제 train | 실제 val | 실제 제외 | 합성 train / val | 주요 변경 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| [DATA-V1](https://github.com/spy630-ux/AI_16_Part2/tree/DATA-V1) | 187 | 34 | 11 | — | 라벨 오류 이미지 제외 및 오타 1건 수정 (#5) |
+| [DATA-V2](https://github.com/spy630-ux/AI_16_Part2/tree/DATA-V2) | 196 | 34 | 2 | — | 제외 이미지 9장 박스 복구 (#21) |
+| [DATA-V2.1](https://github.com/spy630-ux/AI_16_Part2/tree/DATA-V2.1) | 196 | 34 | 2 | — | 복구 박스 3개 크기 보정, 다운로드 코드 분리 |
+| [DATA-V3-AUG150](datasets/DATA-V3-AUG150/README.md) | V2.1 별도 참조 | 표준 34 유지 | — | 1,996 / 499 | 별도 합성 확장 패키지 (#39) |
+
+### DATA-V3-AUG150
+
+- 합성 이미지 **2,495장**, 객체 **8,400개**, 클래스 **56종**
+- 실제 DATA-V2.1은 별도로 관리하며 합성 val 499장은 표준 실제 val 34장을 대체하지 않습니다.
+- 패키저 무결성 보고값 PASS, 표본 검수 0/162 및 전체 육안 검수 미완료(2026-12-10 패키징 보고서 기준).
+- 학습 사용 및 외부 데이터 대회 규정 승인 여부는 미확정입니다. 기존 실험 기록은 승인 자체를 의미하지 않습니다.
+
+[데이터 인덱스](datasets/README.md) · [검수 상태 및 SHA256](datasets/DATA-V3-AUG150/README.md) · [증강 코드](src/data_aug/)
+
+실제 데이터 ZIP·가중치·실행 산출물은 팀 공유 Drive에 보관합니다. 접근 경로는 팀 Notion을 참고하세요.
+
+## 실험 및 평가
+
+표준 실제 validation은 34장으로 고정해 비교합니다. Kaggle 제출 점수와 로컬 validation 점수는 구분합니다.
+
+### 주요 실험 기록 (2026-12-11 기준)
+
+| 실험 | 모델 / 접근 | 데이터 | Val mAP75–95 | Kaggle |
+| --- | --- | --- | ---: | ---: |
+| EXP-008 | YOLO11s | DATA-V1 | 0.9900 | 0.69831 |
+| EXP-010 | YOLO11s + ResNet18 분류 | DATA-V1 | 0.9870 | 0.74740 |
+| EXP-102 | SSDLite320 독립 재현 | DATA-V1 | 0.8358 | — |
+| EXP-104 | SSDLite320 + 합성 데이터 | DATA-V2.1 + AUG150 | 0.8348 | — |
+| EXP-201 | Faster R-CNN | DATA-V1 | 0.9704 | — |
+
+위 표는 [실험 로그](experiments/log.csv)에 기록된 대표 사례이며 독립 재검증한 결과나 최종 순위가 아닙니다. EXP-301은 검증 이미지 35장 및 데이터 버전 미확인 기록이므로 표준 val 비교에서 제외했습니다. EXP-104의 동일 제출 후처리 val 점수는 0.8262로 별도 기록되어 있습니다.
+
+- 최종 모델 및 최종 점수: **미확정**
+- 실험마다 데이터 버전·seed·환경·평가 조건을 기록하며, 실패한 실험도 보존합니다.
+- Kaggle 제출은 팀 단위 하루 10회로 관리하고 제출 전 팀 채널에 공유합니다.
+
+[전체 실험 로그](experiments/log.csv) · [실험 작성 규칙](experiments/README.md) · [제출 파일](submissions/)
+
+## 시작하기
+
+### 1. 환경 설정
 
 ```bash
 git clone https://github.com/spy630-ux/AI_16_Part2.git
@@ -70,101 +93,143 @@ cd AI_16_Part2
 pip install -r requirements.txt
 ```
 
-### 데이터 준비
+공통 의존성은 [requirements.txt](requirements.txt)를 참고하세요. 모델별 학습 환경 및 GPU 라이브러리는 별도로 준비해야 할 수 있습니다.
 
-1. 데이터는 팀 노션에 안내된 공유 드라이브에서 받습니다.
-2. `train_data.zip`, `test_images.zip`의 압축을 풀어 프로젝트 루트의 `data/` 폴더에 넣습니다.
-3. ⚠️ `TL_2_조합`, `TS_2_조합` 폴더는 사용하지 않습니다.
-4. Colab처럼 드라이브를 쓰기 어려우면 `python src/data/download_data.py`로 Kaggle에서 직접 받고, `python src/data/convert_labels.py --data <받은 경로>`로 실행합니다. (kagglehub, Kaggle API 인증 필요)
+### 2. 데이터 준비
 
-```
+1. 팀 Notion에 안내된 Drive에서 `train_data.zip`, `test_images.zip`을 받습니다.
+2. 프로젝트 루트의 `data/`에 압축을 해제합니다.
+3. `TL_2_조합`, `TS_2_조합` 폴더는 사용하지 않습니다.
+4. Colab 등 Drive 사용이 어려운 환경에서는 `python src/data/download_data.py`로 Kaggle에서 다운로드할 수 있습니다(인증 및 kagglehub 필요). 받은 경로는 `python src/data/convert_labels.py --data <받은 경로>`에 전달합니다.
+
+```text
 data/
 ├── train_images/
 ├── train_annotations/
 └── test_images/
 ```
 
-### 실행
+### 3. 데이터 변환 및 분할
 
-모든 명령은 저장소 루트에서 실행합니다. 기존 src 최상위 스크립트는 하위 폴더로 이동했습니다. [이전 → 새 경로 표](docs/repository-structure.md)를 참고하세요.
+모든 Python 명령은 **저장소 루트**에서 실행합니다.
 
 ```bash
-# 1) 정제 + YOLO 변환 + train/val 분할 (처음 한 번, Colab 등 새 환경에서도 한 번)
-#    → data/yolo/ (학습용, data.yaml 포함), data/coco_clean/ (평가용), splits/
-#    data.yaml 경로는 실행한 컴퓨터 기준이라 환경마다 다시 만들어야 합니다
 python src/data/convert_labels.py
-python src/data/make_coco_splits.py   # COCO 형식 train/val json (SSD·Faster R-CNN·Cascade용) → data/splits/
-
-# 2) 평가 (대회 지표 mAP@[0.75:0.95])
-python src/evaluation/evaluate.py selftest                          # 평가 코드 자체 점검
-python src/evaluation/eval_val_submission.py --weights <가중치>     # SSD 모델로 val 예측 CSV 생성 (제출과 같은 후처리)
-python src/evaluation/evaluate.py val --ann data/coco_clean --images splits/val_ids.txt --pred preds_val.csv   # 표준 val 점수
-python src/evaluation/evaluate.py check --sub submissions/sub.csv   # 제출 전 형식 검사 (Kaggle 제출 전 필수)
+python src/data/make_coco_splits.py
 ```
 
-모델별 학습 및 추론 스크립트는 [src/models/](src/models/), [src/inference/](src/inference/)에서 확인합니다. 모델별 실행 환경과 인자가 다릅니다.
+- YOLO 학습용 `data/yolo/`, 평가용 `data/coco_clean/`, COCO 분할 `data/splits/` 생성.
+- YOLO `data.yaml` 경로는 컴퓨터마다 다르므로 새 환경에서 다시 생성합니다.
+- 표준 분할과 클래스 매핑은 [splits/](splits/)에서 관리합니다.
+- `data/coco_clean/`에 다른 JSON 파일을 넣으면 평가 시 라벨이 중복될 수 있습니다.
 
-> ⚠️ `data/coco_clean/`에는 다른 파일을 넣지 마세요. 평가 코드가 폴더 안 JSON을 전부 합쳐서, 라벨이 중복되면 오류 없이 점수가 틀어집니다.
-> 제외한 이미지는 `splits/excluded.txt`, YOLO 번호 ↔ 원래 알약 번호 대응표는 `splits/class_map.csv`입니다.
+### 4. 모델별 진입점
 
-### 데이터 버전
+| 모델 / 작업 | 코드 |
+| --- | --- |
+| YOLO 학습 | [train_yolo.py](src/models/train_yolo.py) |
+| SSDLite320 모델 / 합성 데이터 학습 | [ssdlite_320.py](src/models/ssdlite_320.py) · [train_ssd_syn.py](src/models/train_ssd_syn.py) |
+| Faster R-CNN 학습 | [train_faster_rcnn_v2.py](src/models/train_faster_rcnn_v2.py) |
+| YOLO 테스트 예측 | [predict_yolo_test.py](src/inference/predict_yolo_test.py) |
+| SSD 검증 예측 | [eval_val_submission.py](src/evaluation/eval_val_submission.py) |
+| 제출 CSV 생성 | [make_submission.py](src/inference/make_submission.py) |
+| ONNX 변환 | [export_ssdlite_onnx.py](src/deployment/export_ssdlite_onnx.py) |
 
-| 버전 (Git 태그) | train / val / 제외 | 변경 내용 |
-|---|---|---|
-| `DATA-V1` | 187 / 34 / 11 | 라벨 오류(누락·중복·좌표 오타) 이미지 제외, 오타 1건 수정 (PR #5) |
-| `DATA-V2` | 196 / 34 / 2 | 제외했던 9장의 박스를 직접 그려 복구 (PR #21) |
-| `DATA-V2.1` | 196 / 34 / 2 | 복구 박스 중 3개를 원본 평균 크기로 보정, 다운로드 코드 분리 |
+모델별 환경과 인자가 다르므로 각 스크립트 및 해당 EXP 기록을 확인합니다.
 
-- val 34장은 모든 버전에서 같습니다. 그래서 버전이 달라도 val 점수를 비교할 수 있고, `experiments/log.csv`의 `data_version` 칸에 사용한 버전을 적습니다.
-- 예전 버전 데이터를 다시 만들 때는 해당 태그로 이동해서 실행한 뒤 main으로 돌아옵니다.
+### 5. 평가 및 제출 검사
 
 ```bash
-git switch --detach DATA-V2    # 태그 시점의 코드로 이동 (브랜치 없이 둘러보는 상태)
-# 아래 명령은 DATA-V2 태그 당시의 경로입니다.
+python src/evaluation/evaluate.py selftest
+python src/evaluation/eval_val_submission.py --weights <가중치>
+python src/evaluation/evaluate.py val --ann data/coco_clean --images splits/val_ids.txt --pred preds_val.csv
+python src/evaluation/evaluate.py check --sub submissions/sub.csv
+```
+
+`<가중치>` 및 CSV 파일명은 실제 경로로 대체합니다. Kaggle 제출 전 형식 검사를 수행합니다.
+
+<details>
+<summary>이전 데이터 버전 재현 및 경로 이전 안내</summary>
+
+과거 태그의 코드는 당시 경로를 사용합니다. 실행 전 작업 변경분을 커밋하거나 백업하세요.
+
+```bash
+git switch --detach DATA-V2
 python src/convert_labels.py
 python src/make_coco_splits.py
 git switch main
 ```
 
-## 5. 협업 규칙
+[기존 → 새 src 경로 매핑표](docs/repository-structure.md) · [제외 목록](splits/excluded.txt) · [클래스 매핑](splits/class_map.csv)
 
-상세 규칙은 [CONTRIBUTING.md](CONTRIBUTING.md)를 참고합니다.
+</details>
 
-### 브랜치
+## 저장소 구조
 
-- `main`에는 직접 push하지 않습니다. 항상 브랜치를 만들고 PR로 합칩니다.
-- 브랜치 이름은 `역할/작업내용` 형식으로 씁니다.
-  - 예: `data/eda`, `model/baseline`, `exp/augment`, `infer/submit`
-- PR은 다른 팀원 1명이 확인한 뒤 merge합니다.
-
-### 커밋 메시지
-
+```text
+AI_16_Part2/
+├── android/       # 모바일 앱 · 온디바이스 추론
+├── assets/        # 의약품 정보 및 정적 리소스
+├── configs/       # 실험 설정
+├── datasets/      # 데이터 버전 인덱스 · 검수 기록
+├── docs/          # 기술 및 협업 안내
+├── experiments/   # 실험 로그 · 결과 · 시각 자료
+├── notebooks/     # 개인 실험용 노트북 공간
+├── splits/        # 표준 분할 · 클래스 매핑
+├── src/
+│   ├── data/      # 데이터 다운로드 · 정제 · 분할
+│   ├── data_aug/  # 데이터 증강 · 합성 · QC
+│   ├── models/    # 모델 정의 · 학습
+│   ├── evaluation/# 평가 · 검증
+│   ├── inference/ # 추론 · 제출
+│   ├── deployment/# ONNX 변환
+│   └── drug_db/   # 의약품 정보 수집 · 가공
+├── submissions/   # Kaggle 제출 CSV
+├── CONTRIBUTING.md
+├── requirements.txt
+└── README.md
 ```
-type(scope): 설명
-```
 
-| type | 쓰는 경우 |
-|---|---|
-| feat | 기능 추가 |
-| fix | 버그 수정 |
-| exp | 실험 추가·변경 |
-| docs | 문서 수정 |
-| refactor | 코드 정리 |
+[폴더별 상세 역할 및 이전 경로 안내](docs/repository-structure.md)
 
-예: `feat(data): 라벨을 YOLO 형식으로 변환`, `exp(yolo): imgsz 640 → 1024 비교`
+`data/`, 학습 가중치(`*.pt` 등), `runs/`는 GitHub에 올리지 않습니다. 원칙은 [.gitignore](.gitignore) 및 [CONTRIBUTING.md](CONTRIBUTING.md)를 참고하세요.
 
-### 그 밖의 규칙
+## Android 앱
 
-- 같은 노트북 파일을 여러 명이 동시에 고치지 않습니다. 공통 코드는 `src/`의 `.py`로 옮깁니다.
-- 작업 시작 전에 항상 `git pull`로 최신 코드를 받습니다.
-- Kaggle 제출은 **팀 단위로 하루 10회**입니다. 제출 전에 팀 채널에 알리고 아래 실험 기록에 남깁니다.
+Android 프로토타입은 **SSDLite320 + ONNX Runtime**을 기반으로 서버 없이 모바일에서 추론합니다.
 
-## 6. 실험 기록
+- CameraX 카메라 및 갤러리 이미지 입력
+- 바운딩 박스, 신뢰도, 의약품 정보 표시
+- GitHub Actions APK 자동 빌드 및 Artifacts 제공
 
-모든 실험은 [`experiments/log.csv`](experiments/log.csv)에 기록합니다. 규칙과 작성법은 [`experiments/README.md`](experiments/README.md)를 보세요.
+[Android 상세 설명](android/README.md) · [Android APK workflow](.github/workflows/android.yml)
 
-## 7. 결과
+## 팀원 및 역할
 
-- 최종 모델: TODO
-- 최종 점수: TODO
-- 주요 개선 포인트: TODO
+| 팀원 | 역할 | 담당 | GitHub |
+| --- | --- | --- | --- |
+| 김동연 | PM | 일정 · 회의 · 보고서 · 제출 관리 | [@spy630-ux](https://github.com/spy630-ux) |
+| 전한길 | Data Engineer | EDA · 라벨 변환 · 데이터 분할 | [@hangil-jeon](https://github.com/hangil-jeon) |
+| 박삼호 | Model Architect | 모델 선정 · 학습 파이프라인 | [@Consecration-creator](https://github.com/Consecration-creator) |
+| 김동현 | Experimentation Lead | 하이퍼파라미터 · 증강 실험 · 기록 | [@kimdonghyeon18](https://github.com/kimdonghyeon18) |
+| 고나연 | Inference & Submission | 추론 · NMS/threshold · 제출 검증 · 오류 분석 | [@konayeonbusiness-design](https://github.com/konayeonbusiness-design) |
+
+## 협업 규칙
+
+- 최신 main을 기준으로 브랜치를 생성하고 PR을 통해 병합합니다. 팀 규칙은 다른 팀원 1명 이상 리뷰입니다.
+- 브랜치: `영역/작업명` (예: `data/eda`, `model/baseline`, `exp/augment`, `infer/submit`).
+- 커밋: `type(scope): 변경 목적` (예: `feat(data): 라벨을 YOLO 형식으로 변환`).
+- 개인 실험 노트북은 동시에 수정하지 않으며 공통 코드는 `src/`로 관리합니다.
+- 변경 내용, 검증 기록, 미확인 사항은 PR에 남깁니다.
+
+[상세 기여 가이드](CONTRIBUTING.md) · [PR 템플릿](.github/pull_request_template.md)
+
+---
+
+<div align="center">
+
+**Health Eat · AI 16기 Part 2 · Team 02**
+
+으쌰 으쌰!
+
+</div>
