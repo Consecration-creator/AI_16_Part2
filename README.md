@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src="assets/health-eat-banner.svg" alt="Health Eat — Pill Object Detection" width="100%">
-
 # Health Eat | 알약 객체 탐지
 
 **사진 한 장에서 알약의 위치와 종류를 탐지하는 AI 프로젝트**
